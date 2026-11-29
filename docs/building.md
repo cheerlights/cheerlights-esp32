@@ -78,10 +78,17 @@ Add a preset to `PRESETS` in `lib/device/device.cpp` with the board's LED pin, c
 The native tests check that every preset's pins are usable on its chip.
 Mark it tested only after running it on the real board.
 
+## License notices
+
+`NOTICES.md` lists every library and font in the images with its license, written from `licenses/components.json`.
+After building every chip, `python tools/notices.py check` reads each linker map and fails if any part of an image is in no entry, if a pinned library's version differs from its entry, if a license file is missing, or if `NOTICES.md` is out of date.
+CI and the Release workflow run it.
+When you add a library or change a pin, add or update its entry and its license file in `licenses/`, then run `python tools/notices.py write`.
+
 ## Release
 
 1. Set `FW_MAJOR`, `FW_MINOR`, and `FW_PATCH` in `src/app.h`, and `FW_TEXT` in `src/main.cpp` to match.
 2. Push a tag with that version, such as `v0.5.0`.
-3. The Release workflow checks the tag against the version, runs the native tests, builds every chip, and drafts a GitHub release with the images and `SHA256SUMS.txt`.
+3. The Release workflow checks the tag against the version, runs the native tests, builds every chip, checks the license notices, and drafts a GitHub release with the images, `cheerlights-esp32-licenses.zip`, and `SHA256SUMS.txt`.
 4. Read the draft and publish it.
    Publishing deploys the install page with the new images.

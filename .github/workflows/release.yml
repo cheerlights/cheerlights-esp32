@@ -27,9 +27,13 @@ jobs:
         run: pio run -e esp32 -e esp32s3 -e esp32c3 -e esp32c5 -e esp32c6 -e esp32h2
       - name: Check each image's partition table
         run: python tools/check_images.py
+      - name: Check every part of the images has its license notice
+        run: python tools/notices.py check
+      - name: Bundle the licenses
+        run: zip -r release/cheerlights-esp32-licenses.zip LICENSE NOTICES.md licenses fonts/*LICENSE*
       - name: Checksums
         run: cd release && sha256sum *.bin > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/*.bin release/SHA256SUMS.txt --draft --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release/*.bin release/cheerlights-esp32-licenses.zip release/SHA256SUMS.txt --draft --title "$GITHUB_REF_NAME" --generate-notes

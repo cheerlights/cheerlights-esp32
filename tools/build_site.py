@@ -66,6 +66,14 @@ def main():
         f.write("\n")
     with open(os.path.join(a.out, "version.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(version + "\n")
+    # The page's notices link points at this release's tag, so it lists what these images contain.
+    page = os.path.join(a.out, "index.html")
+    with open(page, encoding="utf-8") as f:
+        html = f.read()
+    if "__VERSION__" not in html:
+        sys.exit("installer/index.html has no __VERSION__ for the notices link")
+    with open(page, "w", encoding="utf-8", newline="\n") as f:
+        f.write(html.replace("__VERSION__", version))
     print(f"site/ ready: firmware {version}, {len(builds)} chips")
 
 

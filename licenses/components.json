@@ -1,0 +1,279 @@
+{
+  "about": "Every piece of other people's software and data in the firmware images, with its license. tools/notices.py checks the linked images against this list and writes NOTICES.md from it.",
+  "components": [
+    {
+      "id": "cheerlights",
+      "name": "CheerLights firmware for ESP32",
+      "version": "this repository",
+      "license": "MIT",
+      "copyright": "Copyright (c) the CheerLights contributors",
+      "source": "https://github.com/cheerlights/cheerlights-esp32",
+      "files": [
+        "../LICENSE"
+      ],
+      "units": [
+        "^src/",
+        "^lib(device|flow|profile|screen|text|wifi)\\.a$",
+        "^lib[0-9a-f]{3}/(device|flow|profile|screen|text|wifi)/"
+      ],
+      "ours": true
+    },
+    {
+      "id": "arduino-esp32",
+      "name": "Arduino core for ESP32 (Arduino-ESP32)",
+      "version": "3.3.12",
+      "license": "LGPL-2.1-or-later",
+      "copyright": "Copyright (c) Espressif Systems and the Arduino-ESP32 contributors",
+      "source": "https://github.com/espressif/arduino-esp32/tree/3.3.12",
+      "files": [
+        "LGPL-2.1.txt"
+      ],
+      "units": [
+        "^libFrameworkArduino\\.a$",
+        "^FrameworkArduino/",
+        "^lib(WiFi|Network|WebServer|Preferences|ESPmDNS|Wire|SPI|FS|Hash)\\.a$",
+        "^lib[0-9a-f]{3}/(WiFi|Network|WebServer|Preferences|ESPmDNS|Wire|SPI|FS|Hash)/"
+      ]
+    },
+    {
+      "id": "adafruit-neopixel",
+      "name": "Adafruit NeoPixel",
+      "version": "1.15.5",
+      "license": "LGPL-3.0-or-later",
+      "copyright": "Written by Phil Burgess for Adafruit Industries, with contributions by PJRC, Michael Miller and other members of the open source community",
+      "source": "https://github.com/adafruit/Adafruit_NeoPixel/tree/1.15.5",
+      "files": [
+        "LGPL-3.0.txt",
+        "GPL-3.0.txt"
+      ],
+      "lib_dep": "adafruit/Adafruit NeoPixel",
+      "units": [
+        "^NeoPixel\\.a$",
+        "^libAdafruit[ _]NeoPixel\\.a$",
+        "Adafruit[ _]NeoPixel/"
+      ]
+    },
+    {
+      "id": "nimble-arduino",
+      "name": "NimBLE-Arduino (includes Apache Mynewt NimBLE)",
+      "version": "2.5.2",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2020-2026 Ryan Powell and esp-nimble-cpp, NimBLE-Arduino contributors; parts from esp32-snippets, Copyright 2017 Neil Kolban; Apache Mynewt NimBLE, Copyright 2015-2018 The Apache Software Foundation",
+      "source": "https://github.com/h2zero/NimBLE-Arduino/tree/2.5.2",
+      "files": [
+        "NimBLE-Arduino-LICENSE.txt",
+        "NimBLE-Arduino-NOTICE.txt"
+      ],
+      "lib_dep": "h2zero/NimBLE-Arduino",
+      "units": [
+        "^libNimBLE-Arduino\\.a$",
+        "NimBLE-Arduino/"
+      ]
+    },
+    {
+      "id": "pubsubclient",
+      "name": "PubSubClient",
+      "version": "2.8",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2008-2020 Nicholas O'Leary",
+      "source": "https://github.com/knolleary/pubsubclient/tree/v2.8",
+      "files": [
+        "PubSubClient-LICENSE.txt"
+      ],
+      "lib_dep": "knolleary/PubSubClient",
+      "units": [
+        "^libPubSubClient\\.a$",
+        "PubSubClient/"
+      ]
+    },
+    {
+      "id": "arduinojson",
+      "name": "ArduinoJson",
+      "version": "7.4.3",
+      "license": "MIT",
+      "copyright": "Copyright © 2014-2026, Benoit BLANCHON",
+      "source": "https://github.com/bblanchon/ArduinoJson/tree/v7.4.3",
+      "files": [
+        "ArduinoJson-LICENSE.txt"
+      ],
+      "lib_dep": "bblanchon/ArduinoJson",
+      "header_only": true,
+      "units": []
+    },
+    {
+      "id": "lovyangfx",
+      "name": "LovyanGFX (the T-Display image only), with parts from Adafruit GFX, Adafruit ILI9341, and TFT_eSPI",
+      "version": "1.2.34",
+      "license": "BSD-2-Clause AND MIT",
+      "copyright": "Copyright (c) 2020 lovyan03; Copyright (c) 2012 Adafruit Industries; Copyright (c) 2020 Bodmer",
+      "source": "https://github.com/lovyan03/LovyanGFX/tree/1.2.34",
+      "files": [
+        "LovyanGFX-license.txt"
+      ],
+      "lib_dep": "lovyan03/LovyanGFX",
+      "units": [
+        "^libLovyanGFX\\.a$",
+        "(^|/)lgfx/",
+        "LovyanGFX/"
+      ]
+    },
+    {
+      "id": "source-sans-3",
+      "name": "Source Sans 3 font (the T-Display's screen, in lib/screen/fonts.cpp)",
+      "version": "as in fonts/",
+      "license": "OFL-1.1",
+      "copyright": "Copyright 2010-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+      "source": "https://github.com/adobe-fonts/source-sans",
+      "files": [
+        "../fonts/SourceSans3-LICENSE.md"
+      ],
+      "units": [],
+      "in": "ESP32 (the T-Display's screen)"
+    },
+    {
+      "id": "glcdfont",
+      "name": "5 by 7 pixel font for scrolling text (from the Adafruit GFX Library, in lib/text/text.cpp)",
+      "version": "as in fonts/",
+      "license": "BSD-2-Clause",
+      "copyright": "Copyright (c) 2012 Adafruit Industries",
+      "source": "https://github.com/adafruit/Adafruit-GFX-Library",
+      "files": [
+        "../fonts/glcdfont-LICENSE.md"
+      ],
+      "units": [],
+      "in": "every image"
+    },
+    {
+      "id": "esp-idf",
+      "name": "ESP-IDF, Espressif's framework, built into Arduino-ESP32 3.3.12 (components and their binary libraries)",
+      "version": "v5.5.5",
+      "license": "Apache-2.0",
+      "copyright": "Copyright (C) 2015-2023 Espressif Systems; third-party parts as listed in ESP-IDF-COPYRIGHT.rst",
+      "source": "https://github.com/espressif/esp-idf/tree/v5.5.5",
+      "files": [
+        "Apache-2.0.txt",
+        "ESP-IDF-COPYRIGHT.rst"
+      ],
+      "units": [
+        "^lib(app_update|bootloader_support|bt|btdm_app|ble_app|btbb|coexist|core|cxx|efuse|esp_app_format|esp_coex|esp_common|esp_driver_[a-z0-9_]+|esp_eth|esp_event|esp_hw_support|esp_lcd|esp_mm|esp_netif|esp_partition|esp_phy|esp_pm|esp_psram|esp_ringbuf|esp_rom|esp_security|esp_system|esp_timer|esp_vfs_console|esp_wifi|espcoredump|espnow|hal|log|mesh|newlib|nvs_flash|nvs_sec_provider|phy|pp|protocomm|pthread|riscv|rtc|smartconfig|soc|spi_flash|vfs|xt_hal|xtensa|mbedcrypto|mbedtls|mbedtls_2|mbedx509)\\.a$",
+        "^libespressif__(mdns|esp_diagnostics|network_provisioning)\\.a$"
+      ]
+    },
+    {
+      "id": "lwip",
+      "name": "lwIP TCP/IP stack (Espressif's esp-lwip, in ESP-IDF v5.5.5)",
+      "version": "esp-lwip fd432e4",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2001, 2002 Swedish Institute of Computer Science",
+      "source": "https://github.com/espressif/esp-lwip/tree/fd432e4ee2cfb7f7f1c7eb7227e0173412e7b84e",
+      "files": [
+        "lwIP-COPYING.txt"
+      ],
+      "units": [
+        "^liblwip\\.a$"
+      ]
+    },
+    {
+      "id": "freertos",
+      "name": "FreeRTOS kernel (in ESP-IDF v5.5.5)",
+      "version": "ESP-IDF v5.5.5",
+      "license": "MIT",
+      "copyright": "Copyright (C) 2017 Amazon.com, Inc. or its affiliates; Espressif's changes Apache-2.0",
+      "source": "https://github.com/espressif/esp-idf/tree/v5.5.5/components/freertos",
+      "files": [
+        "FreeRTOS-Kernel-LICENSE.md",
+        "Apache-2.0.txt"
+      ],
+      "units": [
+        "^libfreertos\\.a$"
+      ]
+    },
+    {
+      "id": "wpa-supplicant",
+      "name": "wpa_supplicant (in ESP-IDF v5.5.5)",
+      "version": "ESP-IDF v5.5.5",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2002-2022, Jouni Malinen <j@w1.fi> and contributors",
+      "source": "https://github.com/espressif/esp-idf/tree/v5.5.5/components/wpa_supplicant",
+      "files": [
+        "wpa_supplicant-COPYING.txt",
+        "wpa_supplicant-README.txt"
+      ],
+      "units": [
+        "^libwpa_supplicant\\.a$"
+      ]
+    },
+    {
+      "id": "net80211",
+      "name": "FreeBSD net80211, in Espressif's Wi-Fi library (libnet80211, in ESP-IDF v5.5.5)",
+      "version": "ESP-IDF v5.5.5",
+      "license": "BSD (as stated in ESP-IDF-COPYRIGHT.rst)",
+      "copyright": "Copyright (C) 2004-2008 Sam Leffler, Errno Consulting",
+      "source": "https://github.com/espressif/esp32-wifi-lib",
+      "files": [
+        "ESP-IDF-COPYRIGHT.rst"
+      ],
+      "units": [
+        "^libnet80211\\.a$"
+      ]
+    },
+    {
+      "id": "cjson",
+      "name": "cJSON (in ESP-IDF v5.5.5 and the espressif/cjson component 1.7.19)",
+      "version": "cJSON b2890c8",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2009-2017 Dave Gamble and cJSON contributors",
+      "source": "https://github.com/DaveGamble/cJSON/tree/b2890c8d76bbb64e710585ebc0a917196b9c67e7",
+      "files": [
+        "cJSON-LICENSE.txt"
+      ],
+      "units": [
+        "^libjson\\.a$",
+        "^libespressif__cjson\\.a$"
+      ]
+    },
+    {
+      "id": "tlsf",
+      "name": "TLSF memory allocator (in ESP-IDF v5.5.5, components/heap)",
+      "version": "espressif/tlsf 2867f68",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2006-2016 Matthew Conte",
+      "source": "https://github.com/espressif/tlsf/tree/2867f6883a12920b1969ff9624c0ab0e4185c2ce",
+      "files": [
+        "TLSF-LICENSE.txt"
+      ],
+      "units": [
+        "^libheap\\.a$"
+      ]
+    },
+    {
+      "id": "newlib",
+      "name": "Newlib C library (libc and libm, from Espressif's toolchain and ESP-IDF v5.5.5)",
+      "version": "ESP-IDF v5.5.5",
+      "license": "BSD and similar, per file",
+      "copyright": "Copyright the respective parties, as listed in newlib-COPYING.NEWLIB.txt",
+      "source": "https://github.com/espressif/esp-idf/tree/v5.5.5/components/newlib",
+      "files": [
+        "newlib-COPYING.NEWLIB.txt"
+      ],
+      "units": [
+        "^lib(c|m)\\.a$"
+      ]
+    },
+    {
+      "id": "gcc-runtime",
+      "name": "GCC runtime libraries (libgcc, libstdc++), from Espressif's toolchain",
+      "version": "toolchain of Arduino-ESP32 3.3.12",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "copyright": "Copyright (C) Free Software Foundation, Inc.",
+      "source": "https://github.com/espressif/crosstool-NG",
+      "files": [
+        "GPL-3.0.txt"
+      ],
+      "note": "The GCC Runtime Library Exception lets a program compiled with GCC carry these libraries under the program's own license; they are listed so the list is complete.",
+      "units": [
+        "^lib(gcc|stdc\\+\\+)\\.a$"
+      ]
+    }
+  ]
+}

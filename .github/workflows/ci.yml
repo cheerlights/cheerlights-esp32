@@ -24,6 +24,8 @@ jobs:
         run: pio run -e esp32 -e esp32s3 -e esp32c3 -e esp32c5 -e esp32c6 -e esp32h2
       - name: Check each image's partition table
         run: python tools/check_images.py
+      - name: Check every part of the images has its license notice
+        run: python tools/notices.py check
       - name: Build the install page
         run: node --check installer/app.js && python tools/build_site.py
       - uses: actions/upload-artifact@v4
