@@ -137,13 +137,16 @@ Firmware 0.7.0 is the first to have it; the same words can be set over USB with 
 | 1 | Flags | Bit 0 on, bit 1 automatic letter color, bits 2 and 3 the turn in quarter turns clockwise |
 | 2 | Speed | 1 to 255, slow to fast; 0 is treated as 1 |
 | 3 to 5 | R, G, B | The letters' color when bit 1 is clear; `000000` is dark, the LEDs off where the letters are |
-| 6 | Refusal | In a read, why the light turned down the last write: 0 it did not, 1 a character it cannot show, 2 longer than 64 characters. A phone writes 0. |
+| 6 | Refusal | In a read, why the light turned down the last write: 0 it did not, 1 a character it cannot show, 2 longer than 64 characters or 255 bytes. A phone writes 0. |
 | 7 | Length | The message's length in bytes |
 | 8 on | Message | UTF-8 |
 
 A phone writes the words as the owner typed them.
-The light keeps them the way its font has them: printable ASCII as it is, curly quotes, dashes, the ellipsis, and the no-break space as their plain forms, and accented Latin letters without their accents.
-If the words have a character the font does not have, or come to more than 64 characters, the light keeps what it had, and a read returns its own words with the reason in byte 6.
+From firmware 0.9.0 the light keeps them in its font, [CheerLights Pixel](https://github.com/cheerlights/cheerlights-pixel-font): Latin letters with their accents, punctuation including curly quotes, and symbols such as the heart, the snowflake, and the pumpkin.
+Emoji the font draws as a symbol are kept, such as the red heart; the variation selector a phone puts after an emoji is dropped.
+Tabs, line breaks, and the no-break space become spaces, primes become quotes, and the dashes and the minus sign the font has no glyph for become a hyphen.
+Firmware before 0.9.0 kept printable ASCII only, and wrote accented letters without their accents.
+If the words have a character the font does not have, or come to more than 64 characters or 255 bytes, the light keeps what it had, and a read returns its own words with the reason in byte 6.
 A write with no words turns the text off.
 A read returns the words as the light keeps them, so the phone shows what the light shows.
 With automatic color, the letters are white on a dark color and dark on a light one, and dark over an animation that draws its own colors.

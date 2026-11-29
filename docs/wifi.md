@@ -86,7 +86,7 @@ Clients ignore fields they do not know, and the light ignores request fields it 
 | `effect`, `speed` | The animation and its speed, 1 to 255, slow to fast |
 | `effects` | The animations this light has, which depend on its output; a screen has Solid, Sparkle, Snow, and Leaves, and the S3-Matrix adds Flow, liquid in the color that runs toward whichever side of the board is lower |
 | `text` | Words that scroll over the color or the animation, from firmware 0.6.0. The field is present only on a grid of LEDs 8 by 8 or more; offer text only when it is there |
-| `text.message` | Up to `max` characters: letters, numbers, spaces, and keyboard punctuation |
+| `text.message` | Up to `max` characters of the light's font, CheerLights Pixel: Latin letters with their accents, numbers, punctuation, and symbols such as ♥ and ★, in no more than 255 bytes of UTF-8 |
 | `text.max` | The longest message this light takes, in characters: 64 |
 | `text.on` | Whether the words scroll; `false` hides them and keeps the message |
 | `text.color` | `auto`, or the letters' color as `#rrggbb`. `auto` draws white letters on a dark color and dark letters on a light color, judged by how the color looks on LEDs, and dark letters over an animation that plays its own colors. `#000000` gives dark letters: the LEDs are off where the letters are |
@@ -114,8 +114,8 @@ It answers `200` with the full state, or `400` with `{ "error": "..." }` and no 
 - A fun color that is a palette color shows as that color's LED value, the same as one from the phone.
 - The light keeps on or off, the mode, fun color, brightness, effect, speed, and text across restarts.
 - A blink (`POST /api/v1/identify`) shows even while the light is off.
-- The light turns a phone keyboard's curly quotes, dashes, ellipsis, and accented letters into their plain forms, so `Don’t` is kept as `Don't`.
-  Any other character, such as an emoji, is refused, as is a message longer than 64 characters after that conversion.
+- From firmware 0.9.0 the light keeps accents, curly quotes, and the symbols its font has, so `Don’t` and `Zoë ♥` are kept as typed; emoji the font draws as a symbol, such as the red heart, are kept too, without the variation selector after them.
+  Any other character, such as an emoji the font does not draw, is refused, as is a message longer than 64 characters or 255 bytes.
 - New words, turning text on, or a new text speed restarts the scroll at the right edge, so the message reads from its first letter.
 - A light that cannot show text refuses a `text` field, with no change.
   `"on": true` is refused when there are no words.

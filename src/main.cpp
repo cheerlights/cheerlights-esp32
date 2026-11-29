@@ -262,7 +262,8 @@ void runCommand(const char* line) {
 
 // Reads lines from each console; a command can come from either cable.
 void pollConsoles() {
-  constexpr size_t LINE = WIFI_LINE_SIZE + 40;  // a Wi-Fi name and password in quotes fit
+  // A Wi-Fi name and password in quotes fit, and text "..." with the longest words, 255 bytes of UTF-8.
+  constexpr size_t LINE = WIFI_LINE_SIZE + 40 > TEXT_BYTES + 16 ? WIFI_LINE_SIZE + 40 : TEXT_BYTES + 16;
   static char lines[sizeof(consoles) / sizeof(consoles[0])][LINE];
   static size_t lengths[sizeof(consoles) / sizeof(consoles[0])] = {};
   for (size_t i = 0; i < sizeof(consoles) / sizeof(consoles[0]); i++) {
@@ -275,6 +276,8 @@ void pollConsoles() {
           runCommand(lines[i]);
         }
       } else if ((ch == 8 || ch == 127) && lengths[i] > 0) {
+        // Back over one character: a UTF-8 character's continuation bytes, then its first byte.
+        while (lengths[i] > 1 && (static_cast<uint8_t>(lines[i][lengths[i] - 1]) & 0xc0) == 0x80) lengths[i]--;
         lengths[i]--;
       } else if (ch >= 32 && lengths[i] < LINE - 1) {
         lines[i][lengths[i]++] = static_cast<char>(ch);
@@ -369,7 +372,7 @@ void logText(const char* text) {
 }
 
 void logf(const char* format, ...) {
-  char line[200];
+  char line[TEXT_BYTES + 120];  // room for the longest words in a log line
   va_list args;
   va_start(args, format);
   vsnprintf(line, sizeof(line), format, args);
@@ -409,7 +412,7 @@ void textChanged(const ScrollText& text) {
   encodeText(text, stored);
   prefs.putBytes("text", stored, TEXT_STORED_SIZE);
   bleTextChanged(text);
-  char line[140];
+  char line[TEXT_BYTES + 80];  // the longest words and the rest of the line
   describeText(text, line, sizeof(line));
   logf("%s\n", line);
   render();
@@ -464,9 +467,10 @@ void setup() {
   size_t effectCount = 0;
   const EffectInfo* effects = lightEffects(effectCount);
   if (!hasEffect(effects, effectCount, scene.light.effect)) scene.light.effect = EFFECT_SOLID;
+  // The kept text is read at its own length, so text kept by firmware before 0.9.0, which is shorter, still loads.
   uint8_t savedText[TEXT_STORED_SIZE];
-  if (prefs.getBytes("text", savedText, TEXT_STORED_SIZE) == TEXT_STORED_SIZE) {
-    decodeText(savedText, TEXT_STORED_SIZE, textShow.text);
+  const size_t savedLength = prefs.getBytes("text", savedText, TEXT_STORED_SIZE);
+  if (savedLength > 0 && decodeText(savedText, savedLength, textShow.text)) {
     layoutText(textShow.text.message, textShow.strip);
   }
   scene.text = &textShow;

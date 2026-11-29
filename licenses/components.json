@@ -118,6 +118,20 @@
       ]
     },
     {
+      "id": "cheerlights-pixel",
+      "name": "CheerLights Pixel, the font for scrolling text",
+      "version": "1.0.0",
+      "license": "OFL-1.1",
+      "copyright": "Copyright 2026 The CheerLights Pixel Font Authors",
+      "source": "https://github.com/cheerlights/cheerlights-pixel-font/tree/v1.0.0",
+      "files": [
+        "CheerLightsPixel-OFL.txt"
+      ],
+      "lib_dep": "cheerlights/cheerlights-pixel-font",
+      "header_only": true,
+      "units": []
+    },
+    {
       "id": "source-sans-3",
       "name": "Source Sans 3 font (the T-Display's screen, in lib/screen/fonts.cpp)",
       "version": "as in fonts/",
@@ -129,19 +143,6 @@
       ],
       "units": [],
       "in": "ESP32 (the T-Display's screen)"
-    },
-    {
-      "id": "glcdfont",
-      "name": "5 by 7 pixel font for scrolling text (from the Adafruit GFX Library, in lib/text/text.cpp)",
-      "version": "as in fonts/",
-      "license": "BSD-2-Clause",
-      "copyright": "Copyright (c) 2012 Adafruit Industries",
-      "source": "https://github.com/adafruit/Adafruit-GFX-Library",
-      "files": [
-        "../fonts/glcdfont-LICENSE.md"
-      ],
-      "units": [],
-      "in": "every image"
     },
     {
       "id": "esp-idf",

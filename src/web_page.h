@@ -138,8 +138,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items
 <div class="range"><label for="bright">Brightness</label><output id="bv" for="bright"></output><input type="range" id="bright" min="1" max="255"></div>
 <fieldset id="txt" hidden>
 <legend>Scrolling text</legend>
-<div class="tx"><input type="text" id="tw" maxlength="64" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="Your words" aria-describedby="twhint"><button class="btn" id="tset" type="button">Show</button></div>
-<p class="hint" id="twhint">Your words scroll over the color on this light only. Use up to 64 characters: letters, numbers, spaces, and keyboard punctuation.</p>
+<div class="tx"><input type="text" id="tw" maxlength="128"autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="Your words" aria-describedby="twhint"><button class="btn" id="tset" type="button">Show</button></div>
+<p class="hint" id="twhint">Your words scroll over the color on this light only. Use up to 64 characters: letters with their accents, numbers, punctuation, and symbols such as &#x2665; &#x2605; &#x1F384;.</p>
 <span class="sub" id="tonl">Text</span>
 <div class="seg" role="radiogroup" aria-labelledby="tonl"><label><input class="r" type="radio" name="ton" value="1"><span>On</span></label><label><input class="r" type="radio" name="ton" value="0"><span>Off</span></label></div>
 <span class="sub" id="tcl">Letters</span>
@@ -226,7 +226,7 @@ function render(){
  if(Date.now()-holdS>1500)$("speed").value=S.speed;
  $("bv").textContent=pct($("bright").value);$("sv").textContent=pace($("speed").value);
  const T=S.text;$("txt").hidden=!T;
- if(T){if(!twEdited&&document.activeElement!==$("tw"))$("tw").value=T.message;$("tw").maxLength=T.max||64;
+ if(T){if(!twEdited&&document.activeElement!==$("tw"))$("tw").value=T.message;$("tw").maxLength=(T.max||64)*2;/* a browser counts an emoji as 2; the light counts characters */
   for(const r of N("ton")){r.checked=(r.value==="1")===T.on;r.disabled=r.value==="1"&&!T.message;}
   const tc=T.color.toLowerCase();for(const r of N("tc"))r.checked=r.value===tc;
   for(const r of N("tt"))r.checked=+r.value===(T.turn||0);

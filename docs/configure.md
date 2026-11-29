@@ -143,7 +143,7 @@ The off choice survives a restart.
 | `wifi list` | The saved networks; the light joins the strongest one in range |
 | `wifi scan` | The networks in range that the board can join, strongest first, each with its signal in dBm, and `saved` or `open` where it applies; a scan takes a few seconds, up to about 8 on a Bluetooth light |
 | `wifi forget "<name>"` | Forget a network, or all of them with `wifi forget all` |
-| `text "<words>"` | Scroll words over the color or the animation, up to 64 characters, saved at once; quotes are needed only when the words are `on`, `off`, or `clear` alone, or start with `color`, `speed`, or `turn` |
+| `text "<words>"` | Scroll words over the color or the animation, up to 64 characters, with accents and symbols such as ♥, saved at once; quotes are needed only when the words are `on`, `off`, or `clear` alone, or start with `color`, `speed`, or `turn` |
 | `text` | The text settings: whether it is on, the words, the letters' color, the speed, and the turn |
 | `text <on\|off\|clear>` | Show the words, hide them and keep them, or forget them |
 | `text color <auto\|white\|dark\|rrggbb>` | The letters' color; `auto` picks white letters on a dark color and dark letters on a light color or an animation that plays its own colors; `dark` leaves the LEDs off where the letters are |

@@ -13,23 +13,33 @@ void tearDown() {}
 
 // ---- The words ----
 
-static void test_phone_keyboard_characters_become_ones_the_font_has() {
-  char out[TEXT_MAX + 1];
+static void test_phone_keyboard_characters_are_kept_in_the_font() {
+  char out[TEXT_BYTES + 1];
+  // Curly quotes, the dash, the ellipsis, and accents are in the font, so they are kept as typed.
   TEST_ASSERT_NULL(normalizeText("  Don\xe2\x80\x99t stop \xe2\x80\x9c" "believing\xe2\x80\x9d \xe2\x80\x94 ok\xe2\x80\xa6  ", out));
-  TEST_ASSERT_EQUAL_STRING("Don't stop \"believing\" - ok...", out);
-  TEST_ASSERT_NULL(normalizeText("Cr\xc3\xa8me br\xc3\xbbl\xc3\xa9" "e, Stra\xc3\x9f" "e, \xc3\x86on", out));
-  TEST_ASSERT_EQUAL_STRING("Creme brulee, Strasse, AEon", out);
+  TEST_ASSERT_EQUAL_STRING("Don\xe2\x80\x99t stop \xe2\x80\x9c" "believing\xe2\x80\x9d \xe2\x80\x94 ok\xe2\x80\xa6", out);
+  TEST_ASSERT_NULL(normalizeText("Cr\xc3\xa8me br\xc3\xbbl\xc3\xa9" "e, Stra\xc3\x9f" "e, \xc3\x86on, \xc5\x81\xc3\xb3" "d\xc5\xba", out));
+  TEST_ASSERT_EQUAL_STRING("Cr\xc3\xa8me br\xc3\xbbl\xc3\xa9" "e, Stra\xc3\x9f" "e, \xc3\x86on, \xc5\x81\xc3\xb3" "d\xc5\xba", out);
   TEST_ASSERT_NULL(normalizeText("tab\there\nand\xc2\xa0there", out));
   TEST_ASSERT_EQUAL_STRING("tab here and there", out);
+  // The red heart emoji is kept and drawn as the heart; the variation selector after it is dropped.
+  TEST_ASSERT_NULL(normalizeText("Hi \xe2\x9d\xa4\xef\xb8\x8f", out));
+  TEST_ASSERT_EQUAL_STRING("Hi \xe2\x9d\xa4", out);
+  // Symbols and seasonal emoji the font draws: a snowman, a tree, a pumpkin.
+  TEST_ASSERT_NULL(normalizeText("snow \xe2\x98\x83 \xf0\x9f\x8e\x84 \xf0\x9f\x8e\x83", out));
+  TEST_ASSERT_EQUAL_STRING("snow \xe2\x98\x83 \xf0\x9f\x8e\x84 \xf0\x9f\x8e\x83", out);
+  // A minus sign and a prime, which the font has no glyph for, as a hyphen and a quote.
+  TEST_ASSERT_NULL(normalizeText("\xe2\x88\x92" "5\xe2\x80\xb2", out));
+  TEST_ASSERT_EQUAL_STRING("-5'", out);
 }
 
-static void test_characters_with_no_plain_form_and_long_text_are_refused() {
-  char out[TEXT_MAX + 1] = "kept";
-  TEST_ASSERT_NOT_NULL(normalizeText("snow \xe2\x98\x83", out));          // a snowman
-  TEST_ASSERT_NOT_NULL(normalizeText("\xf0\x9f\x8e\x84 tree", out));      // an emoji
-  TEST_ASSERT_NOT_NULL(normalizeText("broken \xe2\x80", out));            // cut off in the middle of a character
-  TEST_ASSERT_NOT_NULL(normalizeText("\xc3\xb7", out));                   // a division sign
-  char longest[TEXT_MAX + 2];
+static void test_characters_the_font_lacks_and_long_text_are_refused() {
+  char out[TEXT_BYTES + 1] = "kept";
+  TEST_ASSERT_NOT_NULL(normalizeText("\xe4\xb8\xad", out));             // a Chinese character
+  TEST_ASSERT_NOT_NULL(normalizeText("\xf0\x9f\x98\x80 grin", out));    // an emoji the font does not draw
+  TEST_ASSERT_NOT_NULL(normalizeText("broken \xe2\x80", out));          // cut off in the middle of a character
+  TEST_ASSERT_EQUAL_STRING("kept", out);
+  char longest[4 * TEXT_MAX + 8];
   memset(longest, 'a', TEXT_MAX);
   longest[TEXT_MAX] = '\0';
   TEST_ASSERT_NULL(normalizeText(longest, out));
@@ -37,11 +47,20 @@ static void test_characters_with_no_plain_form_and_long_text_are_refused() {
   longest[TEXT_MAX] = 'a';
   longest[TEXT_MAX + 1] = '\0';
   TEST_ASSERT_EQUAL_STRING("The text is longer than 64 characters.", normalizeText(longest, out));
-  // An ellipsis is three characters, so it counts as three.
-  char nearly[TEXT_MAX * 2];
-  memset(nearly, 'a', TEXT_MAX - 2);
-  strcpy(nearly + TEXT_MAX - 2, "\xe2\x80\xa6");
-  TEST_ASSERT_NOT_NULL(normalizeText(nearly, out));
+  // An ellipsis is one character of the font.
+  memset(longest, 'a', TEXT_MAX - 1);
+  strcpy(longest + TEXT_MAX - 1, "\xe2\x80\xa6");
+  TEST_ASSERT_NULL(normalizeText(longest, out));
+  // 64 hearts are 192 bytes and fit; 64 trees are 256 bytes, one more than a length byte holds, and 63 fit.
+  longest[0] = '\0';
+  for (size_t i = 0; i < TEXT_MAX; i++) strcat(longest, "\xe2\x99\xa5");
+  TEST_ASSERT_NULL(normalizeText(longest, out));
+  longest[0] = '\0';
+  for (size_t i = 0; i < TEXT_MAX; i++) strcat(longest, "\xf0\x9f\x8e\x84");
+  TEST_ASSERT_NOT_NULL(normalizeText(longest, out));
+  longest[4 * (TEXT_MAX - 1)] = '\0';
+  TEST_ASSERT_NULL(normalizeText(longest, out));
+  TEST_ASSERT_EQUAL(4 * (TEXT_MAX - 1), strlen(out));
 }
 
 // ---- The layout ----
@@ -51,9 +70,9 @@ static void test_letters_are_as_wide_as_their_ink_one_column_apart() {
   layoutText("H", strip);
   TEST_ASSERT_EQUAL(5, strip.width);
   layoutText("Hi", strip);
-  TEST_ASSERT_EQUAL(5 + 1 + 3, strip.width);  // the i is three columns
+  TEST_ASSERT_EQUAL(5 + 1 + 1, strip.width);  // the i is one column
   layoutText("i i", strip);
-  TEST_ASSERT_EQUAL(3 + 1 + 2 + 1 + 3, strip.width);  // a space is two blank columns plus the gap
+  TEST_ASSERT_EQUAL(1 + 1 + 2 + 1 + 1, strip.width);  // a space is two blank columns, plus the gaps
   layoutText("", strip);
   TEST_ASSERT_EQUAL(0, strip.width);
   // The tail of a g is in the bottom row, the eighth.
@@ -61,12 +80,26 @@ static void test_letters_are_as_wide_as_their_ink_one_column_apart() {
   int bottom = 0;
   for (int i = 0; i < strip.width; i++) bottom |= strip.columns[i] & 0x80;
   TEST_ASSERT_TRUE(bottom != 0);
-  // The longest message of the widest letters fits.
-  char wide[TEXT_MAX + 1];
-  memset(wide, 'M', TEXT_MAX);
-  wide[TEXT_MAX] = '\0';
+  // An accent sits above its letter, in the top row.
+  layoutText("\xc3\xa9", strip);
+  int top = 0;
+  for (int i = 0; i < strip.width; i++) top |= strip.columns[i] & 0x01;
+  TEST_ASSERT_TRUE(top != 0);
+  // The heart is 7 columns, the widest; the red heart emoji draws as it, and its variation selector as nothing.
+  layoutText("\xe2\x99\xa5", strip);
+  TEST_ASSERT_EQUAL(7, strip.width);
+  TextStrip emoji;
+  layoutText("\xe2\x9d\xa4\xef\xb8\x8f", emoji);
+  TEST_ASSERT_EQUAL(7, emoji.width);
+  TEST_ASSERT_EQUAL_HEX8_ARRAY(strip.columns, emoji.columns, 7);
+  // Pieces of the string of lights join with no gap, so two make one string.
+  layoutText("\xee\x80\x82\xee\x80\x82", strip);
+  TEST_ASSERT_EQUAL(7 + 7, strip.width);
+  // The longest message of the widest glyphs fits.
+  char wide[3 * TEXT_MAX + 1] = "";
+  for (size_t i = 0; i < TEXT_MAX; i++) strcat(wide, "\xe2\x99\xa5");
   layoutText(wide, strip);
-  TEST_ASSERT_EQUAL(TEXT_MAX * 6 - 1, strip.width);
+  TEST_ASSERT_EQUAL(TEXT_MAX * 8 - 1, strip.width);
 }
 
 // The message comes in at the right edge, goes out at the left, and a grid's width of plain color follows.
@@ -204,10 +237,24 @@ static void test_text_survives_a_restart_and_bad_bytes_are_refused() {
   stored[0] = 9;  // a version this firmware does not know
   TEST_ASSERT_FALSE(decodeText(stored, sizeof(stored), untouched));
   encodeText(t, stored);
-  stored[6] = TEXT_MAX + 1;
+  stored[6] = 20;  // longer than the words: the length takes in the zeros after them
   TEST_ASSERT_FALSE(decodeText(stored, sizeof(stored), untouched));
   TEST_ASSERT_FALSE(decodeText(stored, sizeof(stored) - 1, untouched));
   TEST_ASSERT_TRUE(untouched == ScrollText{});
+  // Accents and symbols are kept as UTF-8 and come back the same.
+  strcpy(t.message, "Zo\xc3\xab \xe2\x99\xa5 \xf0\x9f\x8e\x84");
+  encodeText(t, stored);
+  TEST_ASSERT_TRUE(decodeText(stored, sizeof(stored), back));
+  TEST_ASSERT_EQUAL_STRING(t.message, back.message);
+  // Text kept by firmware before 0.9.0: version 1, 64 bytes of ASCII, 71 in all. It still reads.
+  uint8_t old[7 + 64] = {1, 0x03, 40, 1, 2, 3, 5, 'H', 'e', 'l', 'l', 'o'};
+  ScrollText fromOld;
+  TEST_ASSERT_TRUE(decodeText(old, sizeof(old), fromOld));
+  TEST_ASSERT_EQUAL_STRING("Hello", fromOld.message);
+  TEST_ASSERT_TRUE(fromOld.on);
+  TEST_ASSERT_EQUAL(40, fromOld.speed);
+  old[6] = 65;  // more than version 1 held
+  TEST_ASSERT_FALSE(decodeText(old, sizeof(old), fromOld));
 }
 
 // ---- The console ----
@@ -258,8 +305,11 @@ static void test_the_console_sets_shows_and_clears_the_text() {
 
   TEST_ASSERT_EQUAL(TextAction::None, run("text", t, out, sizeof(out)));
   TEST_ASSERT_EQUAL_STRING("text on \"on\" color auto speed 40 turn 0", out);
-  TEST_ASSERT_EQUAL(TextAction::None, run("text \"snow \xe2\x98\x83\"", t, out, sizeof(out)));
+  TEST_ASSERT_EQUAL(TextAction::None, run("text \"\xe4\xb8\xad\"", t, out, sizeof(out)));  // not in the font
   TEST_ASSERT_EQUAL_STRING("on", t.message);
+  TEST_ASSERT_EQUAL(TextAction::Changed, run("text \"Zo\xc3\xab \xe2\x98\x83\"", t, out, sizeof(out)));
+  TEST_ASSERT_EQUAL_STRING("Zo\xc3\xab \xe2\x98\x83", t.message);
+  TEST_ASSERT_EQUAL(TextAction::Changed, run("text \"on\"", t, out, sizeof(out)));
   TEST_ASSERT_EQUAL(TextAction::None, run("text \"   \"", t, out, sizeof(out)));
   TEST_ASSERT_EQUAL(TextAction::Changed, run("text clear", t, out, sizeof(out)));
   TEST_ASSERT_EQUAL_STRING("", t.message);
@@ -461,8 +511,8 @@ static void test_a_read_written_back_changes_nothing() {
 
 int main() {
   UNITY_BEGIN();
-  RUN_TEST(test_phone_keyboard_characters_become_ones_the_font_has);
-  RUN_TEST(test_characters_with_no_plain_form_and_long_text_are_refused);
+  RUN_TEST(test_phone_keyboard_characters_are_kept_in_the_font);
+  RUN_TEST(test_characters_the_font_lacks_and_long_text_are_refused);
   RUN_TEST(test_letters_are_as_wide_as_their_ink_one_column_apart);
   RUN_TEST(test_text_scrolls_in_from_the_right_and_leaves_a_gap_of_plain_color);
   RUN_TEST(test_a_turn_puts_the_tops_of_the_letters_on_another_edge);

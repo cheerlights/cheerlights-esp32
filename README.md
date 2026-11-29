@@ -114,7 +114,7 @@ pio run -e esp32s3
 ## License
 
 The firmware's code is MIT, see [LICENSE](LICENSE).
-The firmware images also contain open-source libraries under their own licenses, among them Arduino-ESP32 (LGPL 2.1), Adafruit NeoPixel (LGPL 3), and ESP-IDF (Apache 2.0), and two fonts: Source Sans 3 (SIL Open Font License) and the Adafruit GFX Library's 5 by 7 pixel font (BSD).
+The firmware images also contain open-source libraries under their own licenses, among them Arduino-ESP32 (LGPL 2.1), Adafruit NeoPixel (LGPL 3), and ESP-IDF (Apache 2.0), and two fonts under the SIL Open Font License: [CheerLights Pixel](https://github.com/cheerlights/cheerlights-pixel-font), the font for scrolling text, and Source Sans 3.
 [Third-party notices](NOTICES.md) lists each one with its license text, and each release attaches them as `cheerlights-esp32-licenses.zip`.
 CheerLights is a project by Hans Scharler.
 Learn more and join in at [cheerlights.com](https://cheerlights.com).

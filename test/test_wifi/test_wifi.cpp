@@ -183,20 +183,20 @@ static void test_api_text_is_reported_and_changed_only_where_it_scrolls() {
   TEST_ASSERT_TRUE(s.text == before.text);
 
   TEST_ASSERT_NULL(post("{\"text\":{\"message\":\"Don\\u2019t panic\",\"on\":true,\"color\":\"#FFFFFF\",\"speed\":200}}", s));
-  TEST_ASSERT_EQUAL_STRING("Don't panic", s.text.message);
+  TEST_ASSERT_EQUAL_STRING("Don\xe2\x80\x99t panic", s.text.message);  // the curly apostrophe is in the font, so kept
   TEST_ASSERT_TRUE(s.text.on);
   TEST_ASSERT_FALSE(s.text.autoColor);
   TEST_ASSERT_TRUE(s.text.color == (Rgb8{0xff, 0xff, 0xff}));
   TEST_ASSERT_EQUAL(200, s.text.speed);
   writeState(s, cl, EFFECTS, EFFECT_COUNT, true, out, sizeof(out));
-  TEST_ASSERT_NOT_NULL(strstr(out, "\"message\":\"Don't panic\",\"on\":true,\"color\":\"#ffffff\",\"speed\":200"));
+  TEST_ASSERT_NOT_NULL(strstr(out, "\"message\":\"Don\xe2\x80\x99t panic\",\"on\":true,\"color\":\"#ffffff\",\"speed\":200"));
 
   // A field alone changes only itself; a bad field changes nothing, not even the good fields beside it.
   TEST_ASSERT_NULL(post("{\"text\":{\"on\":false}}", s));
-  TEST_ASSERT_EQUAL_STRING("Don't panic", s.text.message);
+  TEST_ASSERT_EQUAL_STRING("Don\xe2\x80\x99t panic", s.text.message);
   TEST_ASSERT_FALSE(s.text.on);
   const LightState kept = s;
-  TEST_ASSERT_NOT_NULL(post("{\"brightness\":9,\"text\":{\"message\":\"snow \\u2603\"}}", s));
+  TEST_ASSERT_NOT_NULL(post("{\"brightness\":9,\"text\":{\"message\":\"middle \\u4e2d\"}}", s));  // not in the font
   TEST_ASSERT_NOT_NULL(post("{\"text\":{\"color\":\"red\"}}", s));
   TEST_ASSERT_NOT_NULL(post("{\"text\":{\"speed\":0}}", s));
   TEST_ASSERT_NOT_NULL(post("{\"text\":{\"on\":\"yes\"}}", s));

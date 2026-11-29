@@ -85,11 +85,16 @@ def load_components():
 
 
 def pinned_libraries():
-    """{owner/name: version} for every lib_deps pin in platformio.ini, test-only ones excluded."""
+    """{owner/name: version} for every lib_deps pin in platformio.ini, test-only ones excluded.
+
+    A registry pin reads owner/name@version; a GitHub pin reads https://github.com/owner/name.git#v<version>.
+    """
     pins = {}
     with open(os.path.join(ROOT, "platformio.ini"), encoding="utf-8") as f:
         for line in f:
-            m = re.match(r"\s+([\w.-]+/[\w .-]+?)@([\w.+-]+)\s*$", line)
+            m = re.match(r"\s+([\w.-]+/[\w .-]+?)@([\w.+-]+)\s*$", line) or re.match(
+                r"\s+https://github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?#v?([\w.+-]+)\s*$", line
+            )
             if m and m.group(1) != "throwtheswitch/Unity":
                 pins[m.group(1)] = m.group(2)
     return pins

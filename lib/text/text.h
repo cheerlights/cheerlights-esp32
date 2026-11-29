@@ -8,15 +8,17 @@
 
 namespace cheerlights {
 
-// The longest message, in characters once it is turned into the characters the font has.
+// The longest message: 64 characters of the font (CheerLights Pixel), and no more than 255 bytes of UTF-8, since the
+// length goes in one byte where the text is kept and sent.
 constexpr size_t TEXT_MAX = 64;
+constexpr size_t TEXT_BYTES = 255;
 
 // The font's rows. A grid needs at least this many rows and columns to show text.
 constexpr int TEXT_ROWS = 8;
 
 // What the owner set: the message, whether it scrolls, its color, and how fast.
 struct ScrollText {
-  char message[TEXT_MAX + 1] = "";
+  char message[TEXT_BYTES + 1] = "";  // UTF-8, every character one the font draws
   bool on = false;
   // Auto picks white on a dark color and dark (unlit) on a light one, so the words stay readable on any color.
   bool autoColor = true;
@@ -29,14 +31,17 @@ struct ScrollText {
 bool operator==(const ScrollText& a, const ScrollText& b);
 inline bool operator!=(const ScrollText& a, const ScrollText& b) { return !(a == b); }
 
-// Turns UTF-8 text into the characters the font has: printable ASCII as it is, curly quotes, dashes, the ellipsis,
-// and the no-break space as their plain forms, and accented Latin letters without their accents, since phone
-// keyboards type these by themselves. Returns nullptr when it fits in TEXT_MAX, or why not.
-const char* normalizeText(const char* utf8, char out[TEXT_MAX + 1]);
+// Keeps UTF-8 text in the characters the font has: Latin letters with their accents, punctuation including curly
+// quotes, and symbols such as the heart and the snowflake; emoji the font draws as a symbol (the red heart) are kept,
+// the variation selectors phones put after them are dropped, and tabs, line breaks, the no-break space, primes, and
+// the dashes the font lacks become their plain forms. Returns nullptr when it fits in TEXT_MAX characters and
+// TEXT_BYTES bytes, or why not.
+const char* normalizeText(const char* utf8, char out[TEXT_BYTES + 1]);
 
-// The message laid out as columns of pixels, bit 0 the top row: each letter as wide as it is, one column apart.
+// The message laid out as columns of pixels, bit 0 the top row: each glyph as wide as it is, one column apart, and
+// the string of lights joined into one string.
 struct TextStrip {
-  uint8_t columns[TEXT_MAX * 6];
+  uint8_t columns[TEXT_MAX * 8];  // the widest glyph is 7 columns, plus the gap
   uint16_t width = 0;
 };
 void layoutText(const char* message, TextStrip& strip);
@@ -61,8 +66,9 @@ int ledLightness(Rgb8 led);
 // Auto draws dark letters from this lightness up, and white ones below it.
 constexpr int TEXT_DARK_FROM = 500;
 
-// The text kept in flash: a version, flags, speed, color, length, and the message.
-constexpr size_t TEXT_STORED_SIZE = 7 + TEXT_MAX;
+// The text kept in flash: a version, flags, speed, color, length, and the message. Text kept by firmware before 0.9.0
+// (version 1, 64 bytes of ASCII) still reads.
+constexpr size_t TEXT_STORED_SIZE = 7 + TEXT_BYTES;
 void encodeText(const ScrollText& text, uint8_t out[TEXT_STORED_SIZE]);
 bool decodeText(const uint8_t* data, size_t length, ScrollText& out);
 
@@ -71,11 +77,11 @@ bool decodeText(const uint8_t* data, size_t length, ScrollText& out);
 // way its font has them, and a read returns what it keeps, with the reason it turned down the last write, if it did.
 constexpr uint8_t TEXT_VALUE_VERSION = 1;
 constexpr size_t TEXT_VALUE_HEADER = 8;                          // the fields before the message
-constexpr size_t TEXT_VALUE_SIZE = TEXT_VALUE_HEADER + TEXT_MAX;  // the longest value a light sends
+constexpr size_t TEXT_VALUE_SIZE = TEXT_VALUE_HEADER + TEXT_BYTES;  // the longest value a light sends
 enum class TextRefusal : uint8_t {
   None = 0,
-  Character = 1,  // a character the font does not have, even without its accent
-  Length = 2,     // longer than TEXT_MAX characters once in the font's characters
+  Character = 1,  // a character the font does not have
+  Length = 2,     // longer than TEXT_MAX characters or TEXT_BYTES bytes
 };
 // Reads a phone's write. Ok gives the new text in out; a refusal leaves out as current and says why in refusal.
 // An empty message turns the text off. WrongLength and UnknownVersion are ignored, like any other value.

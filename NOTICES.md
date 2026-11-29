@@ -23,8 +23,8 @@ Nothing on a board stops it from taking a firmware you built.
 | [PubSubClient](https://github.com/knolleary/pubsubclient/tree/v2.8) | 2.8 | MIT | ESP32, ESP32-S3, ESP32-C3, ESP32-C5, ESP32-C6 | [PubSubClient-LICENSE.txt](licenses/PubSubClient-LICENSE.txt) |
 | [ArduinoJson](https://github.com/bblanchon/ArduinoJson/tree/v7.4.3) | 7.4.3 | MIT | every image | [ArduinoJson-LICENSE.txt](licenses/ArduinoJson-LICENSE.txt) |
 | [LovyanGFX (the T-Display image only), with parts from Adafruit GFX, Adafruit ILI9341, and TFT_eSPI](https://github.com/lovyan03/LovyanGFX/tree/1.2.34) | 1.2.34 | BSD-2-Clause AND MIT | ESP32 | [LovyanGFX-license.txt](licenses/LovyanGFX-license.txt) |
+| [CheerLights Pixel, the font for scrolling text](https://github.com/cheerlights/cheerlights-pixel-font/tree/v1.0.0) | 1.0.0 | OFL-1.1 | every image | [CheerLightsPixel-OFL.txt](licenses/CheerLightsPixel-OFL.txt) |
 | [Source Sans 3 font (the T-Display's screen, in lib/screen/fonts.cpp)](https://github.com/adobe-fonts/source-sans) | as in fonts/ | OFL-1.1 | ESP32 (the T-Display's screen) | [SourceSans3-LICENSE.md](fonts/SourceSans3-LICENSE.md) |
-| [5 by 7 pixel font for scrolling text (from the Adafruit GFX Library, in lib/text/text.cpp)](https://github.com/adafruit/Adafruit-GFX-Library) | as in fonts/ | BSD-2-Clause | every image | [glcdfont-LICENSE.md](fonts/glcdfont-LICENSE.md) |
 | [ESP-IDF, Espressif's framework, built into Arduino-ESP32 3.3.12 (components and their binary libraries)](https://github.com/espressif/esp-idf/tree/v5.5.5) | v5.5.5 | Apache-2.0 | every image | [Apache-2.0.txt](licenses/Apache-2.0.txt), [ESP-IDF-COPYRIGHT.rst](licenses/ESP-IDF-COPYRIGHT.rst) |
 | [lwIP TCP/IP stack (Espressif's esp-lwip, in ESP-IDF v5.5.5)](https://github.com/espressif/esp-lwip/tree/fd432e4ee2cfb7f7f1c7eb7227e0173412e7b84e) | esp-lwip fd432e4 | BSD-3-Clause | every image | [lwIP-COPYING.txt](licenses/lwIP-COPYING.txt) |
 | [FreeRTOS kernel (in ESP-IDF v5.5.5)](https://github.com/espressif/esp-idf/tree/v5.5.5/components/freertos) | ESP-IDF v5.5.5 | MIT | every image | [FreeRTOS-Kernel-LICENSE.md](licenses/FreeRTOS-Kernel-LICENSE.md), [Apache-2.0.txt](licenses/Apache-2.0.txt) |
@@ -43,8 +43,8 @@ Nothing on a board stops it from taking a firmware you built.
 - PubSubClient: Copyright (c) 2008-2020 Nicholas O'Leary.
 - ArduinoJson: Copyright © 2014-2026, Benoit BLANCHON.
 - LovyanGFX (the T-Display image only), with parts from Adafruit GFX, Adafruit ILI9341, and TFT_eSPI: Copyright (c) 2020 lovyan03; Copyright (c) 2012 Adafruit Industries; Copyright (c) 2020 Bodmer.
+- CheerLights Pixel, the font for scrolling text: Copyright 2026 The CheerLights Pixel Font Authors.
 - Source Sans 3 font (the T-Display's screen, in lib/screen/fonts.cpp): Copyright 2010-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
-- 5 by 7 pixel font for scrolling text (from the Adafruit GFX Library, in lib/text/text.cpp): Copyright (c) 2012 Adafruit Industries.
 - ESP-IDF, Espressif's framework, built into Arduino-ESP32 3.3.12 (components and their binary libraries): Copyright (C) 2015-2023 Espressif Systems; third-party parts as listed in ESP-IDF-COPYRIGHT.rst.
 - lwIP TCP/IP stack (Espressif's esp-lwip, in ESP-IDF v5.5.5): Copyright (c) 2001, 2002 Swedish Institute of Computer Science.
 - FreeRTOS kernel (in ESP-IDF v5.5.5): Copyright (C) 2017 Amazon.com, Inc. or its affiliates; Espressif's changes Apache-2.0.

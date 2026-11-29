@@ -1,5 +1,7 @@
 #include "text.h"
 
+#include <cheerlights_pixel.h>
+
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,156 +11,25 @@ namespace cheerlights {
 
 namespace {
 
-// Printable ASCII, from the classic 5x7 font of the Adafruit GFX Library, five columns a letter, bit 0 the top row.
-// Row 7 holds the tails of g, j, p, q, y, and the comma. The apostrophe is redrawn as a plain tick.
-//
-// Copyright (c) 2012 Adafruit Industries. All rights reserved.
-// Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
-// following conditions are met:
-// - Redistributions of source code must retain the above copyright notice, this list of conditions and the following
-//   disclaimer.
-// - Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the
-//   following disclaimer in the documentation and/or other materials provided with the distribution.
-// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-// INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-// DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-// SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
-// WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-const uint8_t FONT[95][5] = {
-    {0x00, 0x00, 0x00, 0x00, 0x00},  // space
-    {0x00, 0x00, 0x5f, 0x00, 0x00},  // !
-    {0x00, 0x07, 0x00, 0x07, 0x00},  // "
-    {0x14, 0x7f, 0x14, 0x7f, 0x14},  // #
-    {0x24, 0x2a, 0x7f, 0x2a, 0x12},  // $
-    {0x23, 0x13, 0x08, 0x64, 0x62},  // %
-    {0x36, 0x49, 0x56, 0x20, 0x50},  // &
-    {0x00, 0x00, 0x07, 0x00, 0x00},  // apostrophe
-    {0x00, 0x1c, 0x22, 0x41, 0x00},  // (
-    {0x00, 0x41, 0x22, 0x1c, 0x00},  // )
-    {0x2a, 0x1c, 0x7f, 0x1c, 0x2a},  // *
-    {0x08, 0x08, 0x3e, 0x08, 0x08},  // +
-    {0x00, 0x80, 0x70, 0x30, 0x00},  // ,
-    {0x08, 0x08, 0x08, 0x08, 0x08},  // -
-    {0x00, 0x00, 0x60, 0x60, 0x00},  // .
-    {0x20, 0x10, 0x08, 0x04, 0x02},  // /
-    {0x3e, 0x51, 0x49, 0x45, 0x3e},  // 0
-    {0x00, 0x42, 0x7f, 0x40, 0x00},  // 1
-    {0x72, 0x49, 0x49, 0x49, 0x46},  // 2
-    {0x21, 0x41, 0x49, 0x4d, 0x33},  // 3
-    {0x18, 0x14, 0x12, 0x7f, 0x10},  // 4
-    {0x27, 0x45, 0x45, 0x45, 0x39},  // 5
-    {0x3c, 0x4a, 0x49, 0x49, 0x31},  // 6
-    {0x41, 0x21, 0x11, 0x09, 0x07},  // 7
-    {0x36, 0x49, 0x49, 0x49, 0x36},  // 8
-    {0x46, 0x49, 0x49, 0x29, 0x1e},  // 9
-    {0x00, 0x00, 0x14, 0x00, 0x00},  // :
-    {0x00, 0x40, 0x34, 0x00, 0x00},  // ;
-    {0x00, 0x08, 0x14, 0x22, 0x41},  // <
-    {0x14, 0x14, 0x14, 0x14, 0x14},  // =
-    {0x00, 0x41, 0x22, 0x14, 0x08},  // >
-    {0x02, 0x01, 0x59, 0x09, 0x06},  // ?
-    {0x3e, 0x41, 0x5d, 0x59, 0x4e},  // @
-    {0x7c, 0x12, 0x11, 0x12, 0x7c},  // A
-    {0x7f, 0x49, 0x49, 0x49, 0x36},  // B
-    {0x3e, 0x41, 0x41, 0x41, 0x22},  // C
-    {0x7f, 0x41, 0x41, 0x41, 0x3e},  // D
-    {0x7f, 0x49, 0x49, 0x49, 0x41},  // E
-    {0x7f, 0x09, 0x09, 0x09, 0x01},  // F
-    {0x3e, 0x41, 0x41, 0x51, 0x73},  // G
-    {0x7f, 0x08, 0x08, 0x08, 0x7f},  // H
-    {0x00, 0x41, 0x7f, 0x41, 0x00},  // I
-    {0x20, 0x40, 0x41, 0x3f, 0x01},  // J
-    {0x7f, 0x08, 0x14, 0x22, 0x41},  // K
-    {0x7f, 0x40, 0x40, 0x40, 0x40},  // L
-    {0x7f, 0x02, 0x1c, 0x02, 0x7f},  // M
-    {0x7f, 0x04, 0x08, 0x10, 0x7f},  // N
-    {0x3e, 0x41, 0x41, 0x41, 0x3e},  // O
-    {0x7f, 0x09, 0x09, 0x09, 0x06},  // P
-    {0x3e, 0x41, 0x51, 0x21, 0x5e},  // Q
-    {0x7f, 0x09, 0x19, 0x29, 0x46},  // R
-    {0x26, 0x49, 0x49, 0x49, 0x32},  // S
-    {0x03, 0x01, 0x7f, 0x01, 0x03},  // T
-    {0x3f, 0x40, 0x40, 0x40, 0x3f},  // U
-    {0x1f, 0x20, 0x40, 0x20, 0x1f},  // V
-    {0x3f, 0x40, 0x38, 0x40, 0x3f},  // W
-    {0x63, 0x14, 0x08, 0x14, 0x63},  // X
-    {0x03, 0x04, 0x78, 0x04, 0x03},  // Y
-    {0x61, 0x59, 0x49, 0x4d, 0x43},  // Z
-    {0x00, 0x7f, 0x41, 0x41, 0x41},  // [
-    {0x02, 0x04, 0x08, 0x10, 0x20},  // backslash
-    {0x00, 0x41, 0x41, 0x41, 0x7f},  // ]
-    {0x04, 0x02, 0x01, 0x02, 0x04},  // ^
-    {0x40, 0x40, 0x40, 0x40, 0x40},  // _
-    {0x00, 0x03, 0x07, 0x08, 0x00},  // `
-    {0x20, 0x54, 0x54, 0x78, 0x40},  // a
-    {0x7f, 0x28, 0x44, 0x44, 0x38},  // b
-    {0x38, 0x44, 0x44, 0x44, 0x28},  // c
-    {0x38, 0x44, 0x44, 0x28, 0x7f},  // d
-    {0x38, 0x54, 0x54, 0x54, 0x18},  // e
-    {0x00, 0x08, 0x7e, 0x09, 0x02},  // f
-    {0x18, 0xa4, 0xa4, 0x9c, 0x78},  // g
-    {0x7f, 0x08, 0x04, 0x04, 0x78},  // h
-    {0x00, 0x44, 0x7d, 0x40, 0x00},  // i
-    {0x20, 0x40, 0x40, 0x3d, 0x00},  // j
-    {0x7f, 0x10, 0x28, 0x44, 0x00},  // k
-    {0x00, 0x41, 0x7f, 0x40, 0x00},  // l
-    {0x7c, 0x04, 0x78, 0x04, 0x78},  // m
-    {0x7c, 0x08, 0x04, 0x04, 0x78},  // n
-    {0x38, 0x44, 0x44, 0x44, 0x38},  // o
-    {0xfc, 0x18, 0x24, 0x24, 0x18},  // p
-    {0x18, 0x24, 0x24, 0x18, 0xfc},  // q
-    {0x7c, 0x08, 0x04, 0x04, 0x08},  // r
-    {0x48, 0x54, 0x54, 0x54, 0x24},  // s
-    {0x04, 0x04, 0x3f, 0x44, 0x24},  // t
-    {0x3c, 0x40, 0x40, 0x20, 0x7c},  // u
-    {0x1c, 0x20, 0x40, 0x20, 0x1c},  // v
-    {0x3c, 0x40, 0x30, 0x40, 0x3c},  // w
-    {0x44, 0x28, 0x10, 0x28, 0x44},  // x
-    {0x4c, 0x90, 0x90, 0x90, 0x7c},  // y
-    {0x44, 0x64, 0x54, 0x4c, 0x44},  // z
-    {0x00, 0x08, 0x36, 0x41, 0x00},  // {
-    {0x00, 0x00, 0x77, 0x00, 0x00},  // |
-    {0x00, 0x41, 0x36, 0x08, 0x00},  // }
-    {0x02, 0x01, 0x02, 0x04, 0x02},  // ~
-};
-
-constexpr int SPACE_WIDTH = 2;  // a space is two blank columns, plus the one after every letter
-
-bool printable(char c) { return c >= 0x20 && c <= 0x7e; }
-
-// The plain form of a code point, or nullptr when the font cannot show it.
-const char* plainForm(uint32_t cp) {
-  static char one[2];
-  if (cp >= 0x20 && cp <= 0x7e) {
-    one[0] = static_cast<char>(cp);
-    one[1] = '\0';
-    return one;
-  }
+// The characters phones send that the font draws as another: tabs, line breaks, and the no-break space as a space,
+// primes as quotes, and the dashes and the minus sign the font has no glyph for as a hyphen or a dash.
+uint32_t plainForm(uint32_t cp) {
   switch (cp) {
-    case '\t': case '\n': case '\r': case 0xa0: return " ";
-    case 0x2018: case 0x2019: case 0x201a: case 0x2032: case 0xb4: return "'";
-    case 0x201c: case 0x201d: case 0x201e: case 0x2033: return "\"";
-    case 0x2010: case 0x2011: case 0x2012: case 0x2013: case 0x2014: case 0x2212: return "-";
-    case 0x2026: return "...";
-    case 0xc6: return "AE";
-    case 0xe6: return "ae";
-    case 0xdf: return "ss";
-    case 0xd7: return "x";
-    default: break;
+    case '\t': case '\n': case '\r': case 0xa0: return ' ';
+    case 0x2032: return '\'';
+    case 0x2033: return '"';
+    case 0x2010: case 0x2011: case 0x2012: case 0x2212: return '-';
+    case 0x2015: return 0x2014;
+    default: return cp;
   }
-  // Accented Latin letters, U+00C0 to U+00FF, as their letters; a dot is a character with no plain form.
-  static const char LATIN[] = "AAAAAA.CEEEEIIIIDNOOOOO.OUUUUY..aaaaaa.ceeeeiiiidnooooo.ouuuuy.y";
-  if (cp >= 0xc0 && cp <= 0xff && LATIN[cp - 0xc0] != '.') {
-    one[0] = LATIN[cp - 0xc0];
-    one[1] = '\0';
-    return one;
-  }
-  return nullptr;
 }
 
-// Reads one UTF-8 code point and moves p past it; a malformed byte reads as 0xFFFD.
+bool inFont(uint32_t cp) {
+  cl_pixel_glyph g;
+  return cl_pixel_find(cp, &g) != 0;
+}
+
+// Reads one UTF-8 code point and moves p past it; a malformed byte reads as 0xFFFD, which the font does not have.
 uint32_t nextCodePoint(const unsigned char*& p) {
   const unsigned char c = *p++;
   if (c < 0x80) return c;
@@ -183,6 +54,44 @@ uint32_t nextCodePoint(const unsigned char*& p) {
   return cp;
 }
 
+// Writes cp as UTF-8 and returns its length in bytes.
+size_t putUtf8(uint32_t cp, char* out) {
+  if (cp < 0x80) {
+    out[0] = static_cast<char>(cp);
+    return 1;
+  }
+  if (cp < 0x800) {
+    out[0] = static_cast<char>(0xc0 | (cp >> 6));
+    out[1] = static_cast<char>(0x80 | (cp & 0x3f));
+    return 2;
+  }
+  if (cp < 0x10000) {
+    out[0] = static_cast<char>(0xe0 | (cp >> 12));
+    out[1] = static_cast<char>(0x80 | ((cp >> 6) & 0x3f));
+    out[2] = static_cast<char>(0x80 | (cp & 0x3f));
+    return 3;
+  }
+  out[0] = static_cast<char>(0xf0 | (cp >> 18));
+  out[1] = static_cast<char>(0x80 | ((cp >> 12) & 0x3f));
+  out[2] = static_cast<char>(0x80 | ((cp >> 6) & 0x3f));
+  out[3] = static_cast<char>(0x80 | (cp & 0x3f));
+  return 4;
+}
+
+// Whether length bytes are text as the light keeps it: UTF-8 in characters the font draws, at most TEXT_MAX of them,
+// with nothing a phone sends that normalizeText would have changed or dropped.
+bool keptText(const char* s, size_t length) {
+  const unsigned char* p = reinterpret_cast<const unsigned char*>(s);
+  const unsigned char* end = p + length;
+  size_t characters = 0;
+  while (p < end) {
+    const uint32_t cp = nextCodePoint(p);
+    if (p > end || cp == 0 || !inFont(cp) || plainForm(cp) != cp) return false;
+    characters++;
+  }
+  return characters <= TEXT_MAX;
+}
+
 void ledOf(Rgb8 color, Rgb8& out) {
   const uint8_t index = paletteIndexOf(color);
   out = index < PALETTE_SIZE ? LED_PALETTE[index] : ledColor(color);
@@ -197,23 +106,25 @@ bool operator==(const ScrollText& a, const ScrollText& b) {
 
 namespace {
 const char* const UNKNOWN_CHARACTER =
-    "The text has a character this light cannot show. It shows letters, numbers, spaces, and keyboard punctuation.";
+    "The text has a character this light cannot show. It shows Latin letters with their accents, numbers, "
+    "punctuation, and symbols such as \xe2\x99\xa5 and \xe2\x98\x85.";
 const char* const TOO_LONG = "The text is longer than 64 characters.";
 }  // namespace
 
-const char* normalizeText(const char* utf8, char out[TEXT_MAX + 1]) {
-  char work[TEXT_MAX + 1];
-  size_t n = 0;
+const char* normalizeText(const char* utf8, char out[TEXT_BYTES + 1]) {
+  char work[TEXT_BYTES + 1];
+  size_t n = 0, characters = 0;
   const unsigned char* p = reinterpret_cast<const unsigned char*>(utf8 != nullptr ? utf8 : "");
   while (*p) {
-    const char* plain = plainForm(nextCodePoint(p));
-    if (plain == nullptr) {
-      return UNKNOWN_CHARACTER;
-    }
-    for (const char* q = plain; *q; q++) {
-      if (n == TEXT_MAX) return TOO_LONG;
-      work[n++] = *q;
-    }
+    const uint32_t cp = plainForm(nextCodePoint(p));
+    if (cl_pixel_ignored(cp)) continue;  // the variation selector after an emoji, or a joiner
+    if (!inFont(cp)) return UNKNOWN_CHARACTER;
+    char bytes[4];
+    const size_t size = putUtf8(cp, bytes);
+    if (characters == TEXT_MAX || n + size > TEXT_BYTES) return TOO_LONG;
+    memcpy(work + n, bytes, size);
+    n += size;
+    characters++;
   }
   // Spaces at either end would only add blank columns.
   size_t start = 0;
@@ -226,21 +137,22 @@ const char* normalizeText(const char* utf8, char out[TEXT_MAX + 1]) {
 
 void layoutText(const char* message, TextStrip& strip) {
   strip.width = 0;
-  for (const char* c = message; *c && static_cast<size_t>(strip.width) + 6 <= sizeof(strip.columns); c++) {
-    if (!printable(*c)) continue;
-    if (*c == ' ') {
-      for (int i = 0; i < SPACE_WIDTH + 1; i++) strip.columns[strip.width++] = 0;
-      continue;
-    }
-    // Each letter as wide as its ink, so an i or a period does not take the room of an m.
-    const uint8_t* g = FONT[*c - 0x20];
-    int first = 0, last = 4;
-    while (first < 4 && g[first] == 0) first++;
-    while (last > first && g[last] == 0) last--;
-    for (int i = first; i <= last; i++) strip.columns[strip.width++] = g[i];
-    strip.columns[strip.width++] = 0;
+  bool first = true, joins = false;
+  const unsigned char* p = reinterpret_cast<const unsigned char*>(message);
+  while (*p) {
+    const uint32_t cp = nextCodePoint(p);
+    if (cl_pixel_ignored(cp)) continue;
+    cl_pixel_glyph g;
+    if (!cl_pixel_find(cp, &g) && !cl_pixel_find('?', &g)) continue;
+    const bool join = (g.flags & CL_PIXEL_JOIN) != 0;
+    // One dark column between glyphs; none inside a string of lights, so it reads as one string.
+    const size_t gap = first || (joins && join) ? 0 : 1;
+    if (strip.width + gap + g.width > sizeof(strip.columns)) break;
+    if (gap) strip.columns[strip.width++] = 0;
+    for (uint8_t x = 0; x < g.width; x++) strip.columns[strip.width++] = cl_pixel_column(&g, x);
+    first = false;
+    joins = join;
   }
-  if (strip.width > 0) strip.width--;  // no gap after the last letter
 }
 
 uint32_t textColumnsPerSecond(uint8_t speed) {
@@ -296,7 +208,8 @@ Rgb8 textInk(const ScrollText& text, Rgb8 background, bool ownColors) {
 }
 
 namespace {
-constexpr uint8_t TEXT_STORED_VERSION = 1;
+constexpr uint8_t TEXT_STORED_VERSION = 2;
+constexpr size_t TEXT_STORED_SIZE_V1 = 7 + 64;  // printable ASCII, before 0.9.0
 }
 
 void encodeText(const ScrollText& text, uint8_t out[TEXT_STORED_SIZE]) {
@@ -308,21 +221,23 @@ void encodeText(const ScrollText& text, uint8_t out[TEXT_STORED_SIZE]) {
   out[3] = text.color.r;
   out[4] = text.color.g;
   out[5] = text.color.b;
-  const size_t length = strnlen(text.message, TEXT_MAX);
+  const size_t length = strnlen(text.message, TEXT_BYTES);
   out[6] = static_cast<uint8_t>(length);
   memcpy(out + 7, text.message, length);
 }
 
 bool decodeText(const uint8_t* data, size_t length, ScrollText& out) {
-  if (data == nullptr || length != TEXT_STORED_SIZE || data[0] != TEXT_STORED_VERSION) return false;
-  if (data[6] > TEXT_MAX || data[2] == 0) return false;
+  if (data == nullptr) return false;
+  const bool v1 = length == TEXT_STORED_SIZE_V1 && data[0] == 1;
+  const bool v2 = length == TEXT_STORED_SIZE && data[0] == TEXT_STORED_VERSION;
+  if (!v1 && !v2) return false;
+  const size_t bytes = data[6];
+  if (bytes > length - 7 || data[2] == 0) return false;
+  const char* message = reinterpret_cast<const char*>(data + 7);
+  if (memchr(message, '\0', bytes) != nullptr || !keptText(message, bytes)) return false;
   ScrollText t;
-  for (size_t i = 0; i < data[6]; i++) {
-    const char c = static_cast<char>(data[7 + i]);
-    if (!printable(c)) return false;
-    t.message[i] = c;
-  }
-  t.message[data[6]] = '\0';
+  memcpy(t.message, message, bytes);
+  t.message[bytes] = '\0';
   t.on = (data[1] & 1) != 0;
   t.autoColor = (data[1] & 2) != 0;
   t.turn = (data[1] >> 2) & 3;
@@ -360,7 +275,7 @@ ParseResult parseTextValue(const uint8_t* data, size_t length, const ScrollText&
 }
 
 size_t encodeTextValue(const ScrollText& text, TextRefusal refusal, uint8_t out[TEXT_VALUE_SIZE]) {
-  const size_t length = strnlen(text.message, TEXT_MAX);
+  const size_t length = strnlen(text.message, TEXT_BYTES);
   out[0] = TEXT_VALUE_VERSION;
   out[1] = static_cast<uint8_t>((text.on ? 1 : 0) | (text.autoColor ? 2 : 0) | ((text.turn & 3) << 2));
   out[2] = text.speed;
