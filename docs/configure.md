@@ -61,6 +61,8 @@ Changes wait until `save`.
 | `atom-lite` | ESP32 | M5Stack ATOM Lite | 1 LED on GPIO 27 | GPIO 39 | no |
 | `atom-matrix` | ESP32 | M5Stack ATOM Matrix | 25 LEDs on GPIO 27, rows of 5, cap 20 | GPIO 39 | no |
 | `tdisplay` | ESP32 | LilyGO T-Display | Its 1.14 inch screen, backlight cap 200 | GPIO 35, next animation; GPIO 0 shows the info card | yes |
+| `d1-mini-rgb1` | ESP8266 | Wemos D1 mini with the WS2812B RGB shield (the CheerOrb's) | 1 LED on GPIO 4 (D2), over Wi-Fi | none | no |
+| `d1-mini-rgb7` | ESP8266 | Wemos D1 mini with the LOLIN RGB LED shield | 7 LEDs on GPIO 2 (D4), over Wi-Fi | none | yes |
 
 Color order is GRB unless the table says RGB, and the brightness cap is 64 unless it says otherwise.
 "Tested" means run on the real board; the others come from the maker's schematic or documentation and have only been built.
@@ -130,7 +132,7 @@ The off choice survives a restart.
 | `screen` | The LilyGO T-Display's built-in screen (ESP32 only) |
 | `label <on\|off>` | A screen: show the color's name |
 | `flip <on\|off>` | A screen: turn the picture upside down |
-| `link <bluetooth\|wifi>` | Get the color from a phone over Bluetooth, or by itself over Wi-Fi ([wifi.md](wifi.md)); the ESP32-H2 is Bluetooth only |
+| `link <bluetooth\|wifi>` | Get the color from a phone over Bluetooth, or by itself over Wi-Fi ([wifi.md](wifi.md)); the ESP32-H2 is Bluetooth only, and the ESP8266 Wi-Fi only |
 | `save` | Keep the changes and restart |
 | `cancel` | Drop changes not yet saved |
 | `reset` | Forget the settings, then restart with no light set up |

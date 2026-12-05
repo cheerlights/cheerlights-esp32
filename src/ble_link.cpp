@@ -1,9 +1,24 @@
 // The Bluetooth link: a phone writes the color, and the light, over the CheerLights BLE profile (docs/ble-profile.md).
 #include <Arduino.h>
-#include <NimBLEDevice.h>
 #include <string.h>
 
 #include "app.h"
+
+// The ESP8266 has no Bluetooth: its lights get the color over Wi-Fi, and these do nothing.
+#if defined(ESP8266)
+
+namespace cheerlights {
+
+void startBle() {}
+void serviceBle() {}
+void bleLightChanged(const Light&) {}
+void bleTextChanged(const ScrollText&) {}
+
+}  // namespace cheerlights
+
+#else
+
+#include <NimBLEDevice.h>
 
 namespace cheerlights {
 
@@ -253,3 +268,5 @@ void serviceBle() {
 }
 
 }  // namespace cheerlights
+
+#endif

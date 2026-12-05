@@ -1,11 +1,11 @@
 # CheerLights firmware
 
-Firmware that makes an ESP32 board with LEDs, or a LilyGO T-Display with its screen, show the CheerLights color, over Wi-Fi or Bluetooth.
+Firmware that makes an ESP32 or ESP8266 board with LEDs, or a LilyGO T-Display with its screen, show the CheerLights color, over Wi-Fi or Bluetooth.
 
-[![Release](https://img.shields.io/github/v/release/cheerlights/cheerlights-firmware)](https://github.com/cheerlights/cheerlights-firmware/releases) [![Chips](https://img.shields.io/badge/chips-ESP32%20%7C%20S3%20%7C%20C3%20%7C%20C5%20%7C%20C6%20%7C%20H2-blue)](docs/flash.md) [![CI](https://github.com/cheerlights/cheerlights-firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/cheerlights/cheerlights-firmware/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/cheerlights/cheerlights-firmware)](https://github.com/cheerlights/cheerlights-firmware/releases) [![Chips](https://img.shields.io/badge/chips-ESP32%20%7C%20S3%20%7C%20C3%20%7C%20C5%20%7C%20C6%20%7C%20H2%20%7C%20ESP8266-blue)](docs/flash.md) [![CI](https://github.com/cheerlights/cheerlights-firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/cheerlights/cheerlights-firmware/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 [CheerLights](https://cheerlights.com) is a global network of lights that all show the same color, set by anyone on the [CheerLights Discord](https://cheerlights.com/discord) or on [Bluesky](https://bsky.app/profile/cheerlights.bsky.social).
-This firmware makes one of those lights from an ESP32, ESP32-S3, C3, C5, C6, or H2 board.
+This firmware makes one of those lights from an ESP32, ESP32-S3, C3, C5, C6, or H2 board, or from an ESP8266 such as a Wemos D1 mini, which has no Bluetooth and works over Wi-Fi.
 Flash it, tell it over USB what is wired where, and choose how it gets the color.
 On Wi-Fi, the light gets the color itself and needs no phone.
 The CheerLights app for Android finds it on the network.
@@ -66,11 +66,11 @@ Some status lines between these are left out.
 
 ## Features
 
-- One image per chip, written at `0x0`, for the ESP32, ESP32-S3, C3, C5, C6, and H2.
+- One image per chip, written at `0x0`, for the ESP32, ESP32-S3, C3, C5, C6, H2, and ESP8266.
 - Addressable LEDs (WS2812, SK6812, WS2811) as a strip or a grid of up to 512, a plain RGB LED on three pins, or the T-Display's 240 by 135 screen.
-- An install page that flashes the right file for the chip, then sets the board up: 15 presets, from Espressif DevKits to M5Stack ATOMs, Waveshare boards, and the T-Display, or a guided search for the LED pin and color order.
+- An install page that flashes the right file for the chip, then sets the board up: 17 presets, from Espressif DevKits to M5Stack ATOMs, Waveshare boards, the T-Display, and the Wemos D1 mini's RGB LED shields, or a guided search for the LED pin and color order.
 - On Wi-Fi: the color over MQTT, up to eight saved networks joined strongest first, `_cheerlights._tcp` over mDNS, and a small HTTP API and page on the light ([Wi-Fi lights](docs/wifi.md)).
-- On Bluetooth: a documented GATT profile, so you can build your own light or app ([BLE profile](docs/ble-profile.md)).
+- On Bluetooth, on every chip but the ESP8266: a documented GATT profile, so you can build your own light or app ([BLE profile](docs/ble-profile.md)).
 - Effects picked from the app or the light's page: Solid, Breathe, Sparkle, Ripple, and Rainbow on LEDs; Solid, Sparkle, Snow, and Leaves on the screen.
   On the S3-Matrix, Flow reads the board's motion sensor, so liquid in the color runs toward whichever side you tip down.
   Blink flashes a light for three seconds so you can tell which one it is.

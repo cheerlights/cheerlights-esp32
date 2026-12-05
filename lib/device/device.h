@@ -81,6 +81,9 @@ bool motionPins(const Settings& s, const char* chip, int& sda, int& scl);
 // Whether this chip has Wi-Fi; the ESP32-H2 does not.
 bool chipHasWifi(const char* chip);
 
+// Whether this chip has Bluetooth; the ESP8266 does not, so a light on one always gets the color over Wi-Fi.
+bool chipHasBluetooth(const char* chip);
+
 // The animations this light has, which depend on its output and whether it has a motion sensor that answered.
 const EffectInfo* effectsFor(Output output, bool motion, size_t& count);
 

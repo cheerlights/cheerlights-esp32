@@ -14,8 +14,9 @@ The chip name is printed on the module or listed on the board's product page.
 | `cheerlights-firmware-esp32c5.bin` | ESP32-C5 |
 | `cheerlights-firmware-esp32c6.bin` | ESP32-C6 |
 | `cheerlights-firmware-esp32h2.bin` | ESP32-H2 |
+| `cheerlights-firmware-esp8266.bin` | ESP8266 with 4 MB of flash, such as a Wemos D1 mini; Wi-Fi only, since it has no Bluetooth |
 
-The ESP32-S2 and ESP8266 have no Bluetooth, so they cannot run this firmware.
+The ESP32-S2 has no Bluetooth and no build of its own yet, so it cannot run this firmware.
 
 `SHA256SUMS.txt` in the release lists each file's checksum.
 
@@ -24,7 +25,8 @@ The ESP32-S2 and ESP8266 have no Bluetooth, so they cannot run this firmware.
 The [install page](https://cheerlights.github.io/cheerlights-firmware/) picks the file for your chip, flashes it, and then sets the board up, in Chrome or Edge on a computer.
 Plug the board in, click Install firmware, and choose its port.
 When it asks whether to erase the device, leave Erase device unticked to keep the board's settings.
-Erasing clears them, and the board lights nothing until it is set up again in step 2 of the page.
+Erasing clears them, and the board drives no LED until it is set up again in step 2 of the page.
+On an ESP8266 with its LEDs on GPIO 2, such as a D1 mini with the LOLIN RGB LED shield, the LEDs can come on bright white while it is flashed and stay that way until the setup: GPIO 2 also carries the chip's boot output, and the LEDs keep the last thing they were sent.
 
 ## In Espressif's web flasher
 

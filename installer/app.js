@@ -157,7 +157,7 @@ async function rememberSetup() {
   });
 }
 
-const CHIP_NAMES = { esp32: "ESP32", esp32s3: "ESP32-S3", esp32c3: "ESP32-C3", esp32c5: "ESP32-C5", esp32c6: "ESP32-C6", esp32h2: "ESP32-H2" };
+const CHIP_NAMES = { esp32: "ESP32", esp32s3: "ESP32-S3", esp32c3: "ESP32-C3", esp32c5: "ESP32-C5", esp32c6: "ESP32-C6", esp32h2: "ESP32-H2", esp8266: "ESP8266" };
 
 function setStatus(el, text, kind = "") {
   el.textContent = text;
@@ -186,7 +186,7 @@ function parseAbout(line) {
 
 // ---- How the light gets the color ----
 
-// Firmware 0.5.0 and later take `link`; the ESP32-H2 has no Wi-Fi.
+// Firmware 0.5.0 and later take `link`; the ESP32-H2 has no Wi-Fi, and the ESP8266 has no Bluetooth.
 function linkSupported() {
   return state.about?.link !== undefined;
 }
@@ -195,8 +195,13 @@ function wifiSupported() {
   return linkSupported() && state.about.chip !== "esp32h2";
 }
 
+function bluetoothSupported() {
+  return !linkSupported() || state.about.chip !== "esp8266";
+}
+
 function chosenLink() {
   if (!wifiSupported()) return "bluetooth";
+  if (!bluetoothSupported()) return "wifi";
   return document.querySelector('input[name="link"]:checked')?.value || "bluetooth";
 }
 
@@ -208,14 +213,16 @@ function setLink(link) {
 function showLinkChoice() {
   const note = $("link-note");
   $("link-wifi").hidden = !wifiSupported();
-  $("link-bluetooth").hidden = !linkSupported();
+  $("link-bluetooth").hidden = !linkSupported() || !bluetoothSupported();
   if (!linkSupported()) {
     note.textContent = "This firmware gets the color over Bluetooth only. To use Wi-Fi, install the newest firmware in step 1, then connect again.";
   } else if (!wifiSupported()) {
     note.textContent = "The ESP32-H2 has no Wi-Fi, so it gets the color from a phone over Bluetooth.";
+  } else if (!bluetoothSupported()) {
+    note.textContent = "The ESP8266 has no Bluetooth, so it gets the color itself over Wi-Fi.";
   }
-  note.hidden = wifiSupported();
-  setLink(wifiSupported() && state.about.link === "wifi" ? "wifi" : "bluetooth");
+  note.hidden = wifiSupported() && bluetoothSupported();
+  setLink(wifiSupported() && (state.about.link === "wifi" || !bluetoothSupported()) ? "wifi" : "bluetooth");
 }
 
 // Stages the chosen link, after any command that resets the staged settings (board <name>).

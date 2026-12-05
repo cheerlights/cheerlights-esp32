@@ -7,7 +7,8 @@
     python tools/notices.py write     # rewrites NOTICES.md
 
 It reads each chip's linker map (.pio/build/<chip>/firmware.map) and counts the bytes every archive and object
-puts into the image, skipping debug sections. Each one must match a component's `units` patterns, so a new
+puts into the image, skipping debug sections. Each one must match a component's `units` patterns (only components
+whose optional `chips` list names that chip, since the ESP8266 build reuses archive names such as libpp.a), so a new
 library or a new part of the core cannot reach a release without a license entry. It also checks that each
 license file exists and that every pinned library in platformio.ini has its entry at the pinned version.
 """
@@ -28,6 +29,7 @@ CHIPS = {
     "esp32c5": "ESP32-C5",
     "esp32c6": "ESP32-C6",
     "esp32h2": "ESP32-H2",
+    "esp8266": "ESP8266",
 }
 
 # Input sections that never reach the image.
@@ -110,7 +112,11 @@ def gather(components, chips):
             problems.append(f"{chip}: no linker map at {os.path.relpath(path, ROOT)}; run pio run -e {chip} first")
             continue
         for unit, size in sorted(map_units(path).items()):
-            owners = [c["id"] for c in components if any(p.search(unit) for p in c["patterns"])]
+            owners = [
+                c["id"]
+                for c in components
+                if chip in c.get("chips", chips) and any(p.search(unit) for p in c["patterns"])
+            ]
             if not owners:
                 problems.append(f"{chip}: {unit} ({size} bytes) is in the image but in no component in licenses/components.json")
             elif len(owners) > 1:
@@ -165,8 +171,8 @@ def render(components, found, chips):
         "",
         "## Changing the LGPL libraries",
         "",
-        "Arduino-ESP32 is under the GNU Lesser General Public License 2.1 and Adafruit NeoPixel under version 3.",
-        "You may change either one and build the firmware with your version.",
+        "Arduino-ESP32 and the Arduino core for ESP8266 (with its LittleFS library) are under the GNU Lesser General Public License 2.1, and Adafruit NeoPixel under version 3.",
+        "You may change any of them and build the firmware with your version.",
         "The source of every release is its tag in this repository, `platformio.ini` pins every library and platform version, and [Build from source](docs/building.md) builds and flashes an image.",
         "Nothing on a board stops it from taking a firmware you built.",
         "",

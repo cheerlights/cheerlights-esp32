@@ -40,6 +40,11 @@ Settings pixels(int pin, int count, int width, ColorOrder order, int cap, int bu
   return s;
 }
 
+Settings wifi(Settings s) {
+  s.link = Link::Wifi;
+  return s;
+}
+
 Settings screen(int cap, int button) {
   Settings s;
   s.output = Output::Screen;
@@ -68,6 +73,11 @@ const Preset PRESETS[] = {
     {"atom-lite", "esp32", "M5Stack ATOM Lite", pixels(27, 1, 0, ColorOrder::GRB, 64, 39), false},
     {"atom-matrix", "esp32", "M5Stack ATOM Matrix, 5x5", pixels(27, 25, 5, ColorOrder::GRB, 20, 39), false},
     {"tdisplay", "esp32", "LilyGO T-Display, 1.14 inch screen", screen(200, 35), true},
+    // The ESP8266 has no Bluetooth, so its presets are Wi-Fi lights. A D1 mini has no LED of its own to color:
+    // these are its two RGB LED shields, the single WS2812B the CheerOrb uses and LOLIN's seven.
+    {"d1-mini-rgb1", "esp8266", "Wemos D1 mini, WS2812B RGB shield", wifi(pixels(4, 1, 0, ColorOrder::GRB, 64, -1)), false},
+    {"d1-mini-rgb7", "esp8266", "Wemos D1 mini, LOLIN RGB LED shield of 7", wifi(pixels(2, 7, 0, ColorOrder::GRB, 64, -1)),
+     true},
 };
 const size_t PRESET_COUNT = sizeof(PRESETS) / sizeof(PRESETS[0]);
 
@@ -96,12 +106,16 @@ constexpr int ESP32C3_BLOCKED[] = {11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21};
 constexpr int ESP32C6_BLOCKED[] = {12, 13, 16, 17, 24, 25, 26, 27, 28, 29, 30};
 constexpr int ESP32H2_BLOCKED[] = {15, 16, 17, 18, 19, 20, 21, 23, 24, 26, 27};
 constexpr int ESP32C5_BLOCKED[] = {11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22};
+// The ESP8266: 1 and 3 are the serial console, 6 to 11 the flash. GPIO 16 has no pull-up and is driven by other
+// hardware than the rest, so it is left out too.
+constexpr int ESP8266_BLOCKED[] = {1, 3, 6, 7, 8, 9, 10, 11, 16};
 
 #define CHIP(name, max, list, inputOnly) {name, max, list, sizeof(list) / sizeof(list[0]), inputOnly}
 const ChipPins CHIPS[] = {
     CHIP("esp32", 39, ESP32_BLOCKED, 34),     CHIP("esp32s3", 48, ESP32S3_BLOCKED, -1),
     CHIP("esp32c3", 21, ESP32C3_BLOCKED, -1), CHIP("esp32c6", 30, ESP32C6_BLOCKED, -1),
     CHIP("esp32h2", 27, ESP32H2_BLOCKED, -1), CHIP("esp32c5", 28, ESP32C5_BLOCKED, -1),
+    CHIP("esp8266", 16, ESP8266_BLOCKED, -1),
 };
 #undef CHIP
 
@@ -138,11 +152,14 @@ const char* problem(const char* chip, const Settings& s) {
     if (s.buttonPin == 0) return "GPIO 0 is the T-Display's info button";
   }
   if (s.link == Link::Wifi && !chipHasWifi(chip)) return "this chip has no Wi-Fi";
+  if (s.link == Link::Bluetooth && isSetUp(s) && !chipHasBluetooth(chip)) return "this chip has no Bluetooth";
   if (s.maxBrightness < 1) return "the brightness cap must be 1 to 255";
   return nullptr;
 }
 
 bool chipHasWifi(const char* chip) { return strcmp(chip, "esp32h2") != 0; }
+
+bool chipHasBluetooth(const char* chip) { return strcmp(chip, "esp8266") != 0; }
 
 bool motionPins(const Settings& s, const char* chip, int& sda, int& scl) {
   const Preset* matrix = findPreset("s3-matrix");
@@ -527,8 +544,10 @@ bool hexColor(const char* word, Rgb8& out) {
 
 }  // namespace
 
-Action handleCommand(const char* line, const char* chip, const Settings& running, Settings& staged, char* out,
-                     size_t size, TestRequest* test) {
+namespace {
+
+Action runCommand(const char* line, const char* chip, const Settings& running, Settings& staged, char* out, size_t size,
+                  TestRequest* test) {
   char w[MAX_TOKENS][24] = {};
   const int n = tokenize(line, w);
   out[0] = '\0';
@@ -649,6 +668,8 @@ Action handleCommand(const char* line, const char* chip, const Settings& running
              (strcmp(w[1], "bluetooth") == 0 || strcmp(w[1], "wifi") == 0)) {
     if (strcmp(w[1], "wifi") == 0 && !chipHasWifi(chip)) {
       snprintf(out, size, "The %s has no Wi-Fi, so it gets the color over Bluetooth.", chip);
+    } else if (strcmp(w[1], "bluetooth") == 0 && !chipHasBluetooth(chip)) {
+      snprintf(out, size, "The %s has no Bluetooth, so it gets the color over Wi-Fi.", chip);
     } else {
       staged.link = strcmp(w[1], "wifi") == 0 ? Link::Wifi : Link::Bluetooth;
       snprintf(out, size, "%s.%s",
@@ -704,6 +725,18 @@ Action handleCommand(const char* line, const char* chip, const Settings& running
     }
   }
   return Action::None;
+}
+
+}  // namespace
+
+// A chip without Bluetooth gets the color over Wi-Fi whatever the console did, so every setting it shows or saves
+// says Wi-Fi: wiring by hand (pixels, rgb) starts from a fresh device's Bluetooth.
+Action handleCommand(const char* line, const char* chip, const Settings& running, Settings& staged, char* out,
+                     size_t size, TestRequest* test) {
+  if (!chipHasBluetooth(chip)) staged.link = Link::Wifi;
+  const Action action = runCommand(line, chip, running, staged, out, size, test);
+  if (!chipHasBluetooth(chip)) staged.link = Link::Wifi;
+  return action;
 }
 
 }  // namespace cheerlights

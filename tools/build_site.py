@@ -22,6 +22,7 @@ CHIPS = {
     "esp32c5": "ESP32-C5",
     "esp32c6": "ESP32-C6",
     "esp32h2": "ESP32-H2",
+    "esp8266": "ESP8266",
 }
 
 

@@ -4,7 +4,6 @@
 // Every state change prints one line on the serial console.
 #include <Adafruit_NeoPixel.h>
 #include <Arduino.h>
-#include <Preferences.h>
 #include <stdarg.h>
 #include <string.h>
 
@@ -13,19 +12,29 @@
 #include "app.h"
 #include "console.h"
 
+#if defined(ESP8266)
+#include "prefs_esp8266.h"
+#else
+#include <Preferences.h>
+#endif
+
 #ifndef CL_CHIP
 #error "Build with -DCL_CHIP=\"esp32s3\" or another chip name, as platformio.ini does"
 #endif
 
 namespace cheerlights {
 
-const char FW_TEXT[] = "0.9.0";
-static_assert(FW_MAJOR == 0 && FW_MINOR == 9 && FW_PATCH == 0, "FW_TEXT matches the version");
+const char FW_TEXT[] = "0.10.0";
+static_assert(FW_MAJOR == 0 && FW_MINOR == 10 && FW_PATCH == 0, "FW_TEXT matches the version");
 
 Settings settings;
 Scene scene{};
 TextShow textShow;
+// The Flow effect's liquid, 3.6 KB. Only a board with a motion sensor runs it, and no ESP8266 board has one, so the
+// ESP8266, which has 80 KB of RAM in all, leaves it out.
+#if !defined(ESP8266)
 Flow flow;
+#endif
 bool motion = false;  // a motion sensor answered, so the light has Flow
 char deviceName[9] = "CL-0000";
 char hostName[17] = "cheerlights-0000";
@@ -51,6 +60,34 @@ Stream* consoles[] = {&Serial};
 
 Preferences prefs;
 Settings staged;  // console changes waiting for save
+
+// PWM for a plain RGB LED. The ESP32 has LEDC channels; the ESP8266 has analogWrite, set to the same 12-bit range.
+void pwmAttach(int pin) {
+#if defined(ESP8266)
+  pinMode(pin, OUTPUT);
+  analogWriteFreq(PWM_HZ);
+  analogWriteRange(PWM_MAX);
+#else
+  ledcAttach(pin, PWM_HZ, PWM_BITS);
+#endif
+}
+
+void pwmWrite(int pin, uint32_t duty) {
+#if defined(ESP8266)
+  analogWrite(pin, static_cast<int>(duty));
+#else
+  ledcWrite(pin, duty);
+#endif
+}
+
+void pwmDetach(int pin) {
+#if defined(ESP8266)
+  analogWrite(pin, 0);
+  pinMode(pin, INPUT);
+#else
+  ledcDetach(pin);
+#endif
+}
 Adafruit_NeoPixel* strip = nullptr;
 uint32_t lightChangedAt = 0;
 bool lightUnsaved = false;
@@ -71,7 +108,7 @@ void beginOutput() {
     strip = new Adafruit_NeoPixel(settings.count, settings.pixelPin, neoType(settings.order));
     strip->begin();  // the library's own brightness stays off: render() scales each value once, itself
   } else if (settings.output == Output::Rgb) {
-    for (int pin : {settings.redPin, settings.greenPin, settings.bluePin}) ledcAttach(pin, PWM_HZ, PWM_BITS);
+    for (int pin : {settings.redPin, settings.greenPin, settings.bluePin}) pwmAttach(pin);
   }
 }
 
@@ -95,7 +132,7 @@ void render() {
     } else if (settings.output == Output::Rgb) {
       const uint32_t duty = lit ? (static_cast<uint32_t>(level) * PWM_MAX + 127u) / 255u : 0;
       for (int pin : {settings.redPin, settings.greenPin, settings.bluePin}) {
-        ledcWrite(pin, settings.commonAnode ? PWM_MAX - duty : duty);
+        pwmWrite(pin, settings.commonAnode ? PWM_MAX - duty : duty);
       }
     }
     return;
@@ -119,7 +156,7 @@ void render() {
     const int pins[3] = {settings.redPin, settings.greenPin, settings.bluePin};
     for (int i = 0; i < 3; i++) {
       const uint32_t duty = (static_cast<uint32_t>(in[i]) * level * PWM_MAX + 32512u) / 65025u;
-      ledcWrite(pins[i], settings.commonAnode ? PWM_MAX - duty : duty);
+      pwmWrite(pins[i], settings.commonAnode ? PWM_MAX - duty : duty);
     }
   }
 }
@@ -135,6 +172,7 @@ void loadSettings() {
   const char* why = haveSaved ? problem(CL_CHIP, saved) : nullptr;
   if (haveSaved && why == nullptr) {
     settings = saved;
+    if (!chipHasBluetooth(CL_CHIP)) settings.link = Link::Wifi;
   } else if (haveSaved) {
     logf("settings ignored reason=%s\n", why);
   }
@@ -157,8 +195,8 @@ void stopOutput() {
     strip = nullptr;
   } else if (settings.output == Output::Rgb) {
     for (int pin : {settings.redPin, settings.greenPin, settings.bluePin}) {
-      ledcWrite(pin, settings.commonAnode ? PWM_MAX : 0);
-      ledcDetach(pin);
+      pwmWrite(pin, settings.commonAnode ? PWM_MAX : 0);
+      pwmDetach(pin);
     }
   }
 }
@@ -236,6 +274,10 @@ void runCommand(const char* line) {
     wifiAbout(net, sizeof(net));
     logf("about chip=%s fw=%s name=%s setup=%s link=%s%s\n", CL_CHIP, FW_TEXT, deviceName,
          isSetUp(settings) ? "saved" : "none", settings.link == Link::Wifi ? "wifi" : "bluetooth", net);
+#if defined(ESP8266)
+    // 80 KB of RAM in all, so how much is left is worth seeing.
+    logf("memory free=%u largest=%u\n", ESP.getFreeHeap(), ESP.getMaxFreeBlockSize());
+#endif
     return;
   }
   if (action == Action::Test) {
@@ -353,15 +395,22 @@ void serviceFlow() {
   float sx = 0, sy = 0, sz = 0, gx = 0, gy = 0;
   if (!readGravity(sx, sy, sz)) return;
   matrixGravity(sx, sy, gx, gy);
+#if !defined(ESP8266)
   for (int i = 0; i < steps; i++) flow.step(gx, gy, scene.light.speed);
+#endif
 }
 
+// The name ends in the last two bytes of the board's MAC address, as the label on the ESP32 builds does.
 void makeNames() {
+#if defined(ESP8266)
+  const uint32_t id = ESP.getChipId();  // the low three bytes of the MAC address
+  const uint8_t a = static_cast<uint8_t>(id >> 8), b = static_cast<uint8_t>(id);
+#else
   const uint64_t mac = ESP.getEfuseMac();
-  snprintf(deviceName, sizeof(deviceName), "CL-%02X%02X", static_cast<uint8_t>(mac >> 32),
-           static_cast<uint8_t>(mac >> 40));
-  snprintf(hostName, sizeof(hostName), "cheerlights-%02x%02x", static_cast<uint8_t>(mac >> 32),
-           static_cast<uint8_t>(mac >> 40));
+  const uint8_t a = static_cast<uint8_t>(mac >> 32), b = static_cast<uint8_t>(mac >> 40);
+#endif
+  snprintf(deviceName, sizeof(deviceName), "CL-%02X%02X", a, b);
+  snprintf(hostName, sizeof(hostName), "cheerlights-%02x%02x", a, b);
 }
 
 }  // namespace
@@ -443,7 +492,10 @@ using namespace cheerlights;
 void setup() {
   // Logging must never hold up the light or the radio. Once a PC has opened a native USB port and stopped
   // reading it, each print waits up to 2 s for room, so a full buffer drops lines instead.
+  // The ESP8266 prints over its UART, which sends at line speed whether anyone reads or not, so it needs no buffer.
+#if !defined(ESP8266)
   Serial.setTxBufferSize(LOG_BUFFER_SIZE);
+#endif
 #if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
   Serial.setTxTimeoutMs(0);
   uart.setTxBufferSize(LOG_BUFFER_SIZE);
@@ -454,11 +506,18 @@ void setup() {
   makeNames();
   prefs.begin("cheerlights");
   loadSettings();
+  // A chip without Bluetooth gets the color over Wi-Fi even before it is set up, so the console's Wi-Fi works.
+  if (!chipHasBluetooth(CL_CHIP)) settings.link = Link::Wifi;
   motion = startMotion();
   if (motion) {
     const Layout l = layoutOf(settings);
+#if !defined(ESP8266)
     flow.reset(l.width, l.height);
     scene.flow = &flow;
+#else
+    (void)l;
+    motion = false;
+#endif
   }
   uint8_t savedLight[LIGHT_SIZE];
   if (prefs.getBytes("light", savedLight, LIGHT_SIZE) == LIGHT_SIZE) parseLight(savedLight, LIGHT_SIZE, scene.light);

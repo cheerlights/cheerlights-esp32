@@ -3,7 +3,7 @@
   "components": [
     {
       "id": "cheerlights",
-      "name": "CheerLights firmware for ESP32",
+      "name": "CheerLights firmware",
       "version": "this repository",
       "license": "MIT",
       "copyright": "Copyright (c) the CheerLights contributors",
@@ -33,6 +33,67 @@
         "^FrameworkArduino/",
         "^lib(WiFi|Network|WebServer|Preferences|ESPmDNS|Wire|SPI|FS|Hash)\\.a$",
         "^lib[0-9a-f]{3}/(WiFi|Network|WebServer|Preferences|ESPmDNS|Wire|SPI|FS|Hash)/"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
+      ]
+    },
+    {
+      "id": "arduino-esp8266",
+      "name": "Arduino core for ESP8266",
+      "version": "3.1.2",
+      "license": "LGPL-2.1-or-later",
+      "copyright": "Copyright (c) Ivan Grokhotkov and the ESP8266 Arduino core contributors",
+      "source": "https://github.com/esp8266/Arduino/tree/3.1.2",
+      "files": [
+        "LGPL-2.1.txt"
+      ],
+      "units": [
+        "^libFrameworkArduino\\.a$",
+        "^lib(ESP8266WiFi|ESP8266WebServer|Wire)\\.a$"
+      ],
+      "chips": [
+        "esp8266"
+      ]
+    },
+    {
+      "id": "esp8266mdns",
+      "name": "ESP8266mDNS (LEAmDNS), in the Arduino core for ESP8266",
+      "version": "3.1.2",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2018, LaborEtArs",
+      "source": "https://github.com/esp8266/Arduino/tree/3.1.2/libraries/ESP8266mDNS",
+      "files": [
+        "ESP8266mDNS-LICENSE.txt"
+      ],
+      "units": [
+        "^libESP8266mDNS\\.a$"
+      ],
+      "chips": [
+        "esp8266"
+      ]
+    },
+    {
+      "id": "littlefs-esp8266",
+      "name": "LittleFS for ESP8266, with littlefs 2.5, in the Arduino core for ESP8266",
+      "version": "3.1.2 (littlefs 2.5)",
+      "license": "LGPL-2.1-or-later AND BSD-3-Clause",
+      "copyright": "Copyright (c) 2019 Earle F. Philhower, III (the wrapper); Copyright (c) 2022, The littlefs authors, and Copyright (c) 2017, Arm Limited (littlefs)",
+      "source": "https://github.com/esp8266/Arduino/tree/3.1.2/libraries/LittleFS",
+      "files": [
+        "LGPL-2.1.txt",
+        "littlefs-LICENSE.md"
+      ],
+      "units": [
+        "^libLittleFS\\.a$"
+      ],
+      "chips": [
+        "esp8266"
       ]
     },
     {
@@ -68,6 +129,14 @@
       "units": [
         "^libNimBLE-Arduino\\.a$",
         "NimBLE-Arduino/"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -115,6 +184,14 @@
         "^libLovyanGFX\\.a$",
         "(^|/)lgfx/",
         "LovyanGFX/"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -158,6 +235,14 @@
       "units": [
         "^lib(app_update|bootloader_support|bt|btdm_app|ble_app|btbb|coexist|core|cxx|efuse|esp_app_format|esp_coex|esp_common|esp_driver_[a-z0-9_]+|esp_eth|esp_event|esp_hw_support|esp_lcd|esp_mm|esp_netif|esp_partition|esp_phy|esp_pm|esp_psram|esp_ringbuf|esp_rom|esp_security|esp_system|esp_timer|esp_vfs_console|esp_wifi|espcoredump|espnow|hal|log|mesh|newlib|nvs_flash|nvs_sec_provider|phy|pp|protocomm|pthread|riscv|rtc|smartconfig|soc|spi_flash|vfs|xt_hal|xtensa|mbedcrypto|mbedtls|mbedtls_2|mbedx509)\\.a$",
         "^libespressif__(mdns|esp_diagnostics|network_provisioning)\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -172,6 +257,14 @@
       ],
       "units": [
         "^liblwip\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -187,6 +280,14 @@
       ],
       "units": [
         "^libfreertos\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -202,6 +303,14 @@
       ],
       "units": [
         "^libwpa_supplicant\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -216,6 +325,14 @@
       ],
       "units": [
         "^libnet80211\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -231,6 +348,14 @@
       "units": [
         "^libjson\\.a$",
         "^libespressif__cjson\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -245,6 +370,14 @@
       ],
       "units": [
         "^libheap\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -259,6 +392,14 @@
       ],
       "units": [
         "^lib(c|m)\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
       ]
     },
     {
@@ -274,6 +415,101 @@
       "note": "The GCC Runtime Library Exception lets a program compiled with GCC carry these libraries under the program's own license; they are listed so the list is complete.",
       "units": [
         "^lib(gcc|stdc\\+\\+)\\.a$"
+      ],
+      "chips": [
+        "esp32",
+        "esp32s3",
+        "esp32c3",
+        "esp32c5",
+        "esp32c6",
+        "esp32h2"
+      ]
+    },
+    {
+      "id": "esp8266-nonos-sdk",
+      "name": "ESP8266 NONOS SDK, Espressif's Wi-Fi and system libraries, as the Arduino core for ESP8266 3.1.2 ships them (NONOSDK22x_190703)",
+      "version": "2.2.x (190703)",
+      "license": "Espressif MIT License (for the ESP8266 only)",
+      "copyright": "Copyright (c) 2015 Espressif Systems (Shanghai) Pte Ltd",
+      "source": "https://github.com/esp8266/Arduino/tree/3.1.2/tools/sdk/lib/NONOSDK22x_190703",
+      "files": [
+        "ESP8266-NONOS-SDK-License.txt",
+        "wpa_supplicant-COPYING.txt"
+      ],
+      "units": [
+        "^lib(main|pp|phy|net80211|wpa|crypto)\\.a$"
+      ],
+      "chips": [
+        "esp8266"
+      ],
+      "note": "Its Wi-Fi libraries carry code from wpa_supplicant (BSD-3-Clause, license text attached) and from FreeBSD's net80211 (BSD)."
+    },
+    {
+      "id": "lwip2-esp8266",
+      "name": "lwIP 2.1.3 with the glue that links it to the ESP8266 SDK (lwip2), in the Arduino core for ESP8266",
+      "version": "2.1.3 (glue 1.2)",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) 2001, 2002 Swedish Institute of Computer Science (lwIP); the glue by its authors, under the same terms",
+      "source": "https://github.com/esp8266/Arduino/tree/3.1.2/tools/sdk/lwip2",
+      "files": [
+        "lwIP-COPYING.txt"
+      ],
+      "units": [
+        "^liblwip2-[0-9]+(-feat)?\\.a$"
+      ],
+      "chips": [
+        "esp8266"
+      ]
+    },
+    {
+      "id": "xtensa-hal",
+      "name": "Xtensa HAL (libhal), in the ESP8266 SDK",
+      "version": "(as shipped in the Arduino core for ESP8266 3.1.2)",
+      "license": "MIT",
+      "copyright": "Copyright (c) 1999-2010 Tensilica Inc.",
+      "source": "https://github.com/esp8266/Arduino/tree/3.1.2/tools/sdk/lib",
+      "files": [
+        "Xtensa-HAL-LICENSE.txt"
+      ],
+      "units": [
+        "^libhal\\.a$"
+      ],
+      "chips": [
+        "esp8266"
+      ]
+    },
+    {
+      "id": "newlib-esp8266",
+      "name": "Newlib C library (libc and libm), from the ESP8266 toolchain (esp-quick-toolchain)",
+      "version": "4.0.0",
+      "license": "BSD and similar, per file",
+      "copyright": "Copyright (c) the newlib contributors, as listed in COPYING.NEWLIB",
+      "source": "https://github.com/earlephilhower/esp-quick-toolchain",
+      "files": [
+        "newlib-COPYING.NEWLIB.txt"
+      ],
+      "units": [
+        "^lib(c|m)\\.a$"
+      ],
+      "chips": [
+        "esp8266"
+      ]
+    },
+    {
+      "id": "gcc-runtime-esp8266",
+      "name": "GCC runtime libraries (libgcc, libstdc++), from the ESP8266 toolchain (esp-quick-toolchain)",
+      "version": "10.3.0",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "copyright": "Copyright (c) Free Software Foundation, Inc.",
+      "source": "https://github.com/earlephilhower/esp-quick-toolchain",
+      "files": [
+        "GPL-3.0.txt"
+      ],
+      "units": [
+        "^lib(gcc|stdc\\+\\+)\\.a$"
+      ],
+      "chips": [
+        "esp8266"
       ]
     }
   ]

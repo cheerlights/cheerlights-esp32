@@ -6,7 +6,7 @@
 
 namespace cheerlights {
 
-constexpr char WEB_PAGE[] = R"html(<!doctype html>
+constexpr char WEB_PAGE[] PROGMEM = R"html(<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">

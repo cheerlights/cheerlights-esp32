@@ -45,7 +45,12 @@ bool readRegisters(uint8_t reg, uint8_t* out, size_t count) {
 bool startMotion() {
   int sda = -1, scl = -1;
   if (!motionPins(settings, CL_CHIP, sda, scl)) return false;
+#if defined(ESP8266)
+  Wire.begin(sda, scl);  // the ESP8266's third argument is an address, not the speed
+  Wire.setClock(400000);
+#else
   Wire.begin(sda, scl, 400000);
+#endif
   for (uint8_t a : ADDRESSES) {
     address = a;
     uint8_t id = 0;

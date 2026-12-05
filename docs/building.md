@@ -1,6 +1,6 @@
 # Build from source
 
-The firmware builds with [PlatformIO](https://platformio.org/) on the Arduino-ESP32 3.3.12 core, one environment per chip.
+The firmware builds with [PlatformIO](https://platformio.org/) on the Arduino-ESP32 3.3.12 core, and the ESP8266 on the Arduino core for ESP8266 3.1.2, one environment per chip.
 
 ```bash
 pip install platformio
@@ -16,12 +16,15 @@ pio run -e esp32s3              # writes release/cheerlights-firmware-esp32s3.bi
 | `esp32c6` | ESP32-C6 | PlatformIO's `espressif32@8.0.0` |
 | `esp32c5` | ESP32-C5 | pioarduino `55.03.312-1` |
 | `esp32h2` | ESP32-H2 | pioarduino `55.03.312-1` |
+| `esp8266` | ESP8266, built for a Wemos D1 mini (4 MB) | PlatformIO's `espressif8266@4.2.1` |
 
 PlatformIO's own platform does not build Arduino for the C5 and H2, so those two use [pioarduino's](https://github.com/pioarduino/platform-espressif32) build of the same core.
 On Windows, pioarduino's package has paths longer than 260 characters, so it installs only with long paths turned on.
 To turn them on, run `New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force` in an administrator PowerShell, or build those two on Linux or in WSL.
 
 Each build also writes the merged image for its chip to `release/`, through `tools/merge_bin.py`.
+The ESP8266's `firmware.bin` already starts with its boot loader, so `tools/copy_bin_esp8266.py` copies it there instead.
+The ESP8266 build has no Bluetooth, keeps its settings in LittleFS rather than Preferences (`src/prefs_esp8266.h`), and leaves out the Flow effect, which only a board with a motion sensor runs, to save its RAM.
 
 ## Flash and test on a board
 

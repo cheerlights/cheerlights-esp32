@@ -10,7 +10,7 @@ using namespace cheerlights;
 void setUp() {}
 void tearDown() {}
 
-static const char* const CHIPS[] = {"esp32", "esp32s3", "esp32c3", "esp32c5", "esp32c6", "esp32h2"};
+static const char* const CHIPS[] = {"esp32", "esp32s3", "esp32c3", "esp32c5", "esp32c6", "esp32h2", "esp8266"};
 
 // A fresh device is not set up and drives no pin; every chip still has at least one preset to pick.
 static void test_a_fresh_device_is_not_set_up_and_every_chip_has_presets() {
@@ -33,6 +33,45 @@ static void test_every_preset_runs_on_its_chip_and_names_are_unique() {
     TEST_ASSERT_TRUE_MESSAGE(strlen(p.name) <= 16, p.name);
     TEST_ASSERT_EQUAL_PTR_MESSAGE(&p, findPreset(p.name), p.name);
   }
+}
+
+// The ESP8266 has no Bluetooth: its presets are Wi-Fi lights, and anything set up by hand ends up on Wi-Fi too.
+static void test_the_esp8266_is_wifi_only_with_its_own_pins() {
+  for (int pin : {1, 3, 6, 7, 8, 9, 10, 11, 16, 17}) TEST_ASSERT_FALSE_MESSAGE(pinUsable("esp8266", pin, true), "blocked");
+  for (int pin : {0, 2, 4, 5, 12, 13, 14, 15}) TEST_ASSERT_TRUE(pinUsable("esp8266", pin, true));
+  TEST_ASSERT_TRUE(chipHasWifi("esp8266"));
+  TEST_ASSERT_FALSE(chipHasBluetooth("esp8266"));
+  TEST_ASSERT_TRUE(chipHasBluetooth("esp32c3"));
+
+  const Preset* seven = findPreset("d1-mini-rgb7");
+  TEST_ASSERT_NOT_NULL(seven);
+  TEST_ASSERT_TRUE(seven->settings.link == Link::Wifi);
+  TEST_ASSERT_EQUAL(2, seven->settings.pixelPin);
+  TEST_ASSERT_EQUAL(7, seven->settings.count);
+  TEST_ASSERT_EQUAL(4, findPreset("d1-mini-rgb1")->settings.pixelPin);
+
+  char out[REPLY_SIZE];
+  const Settings running{};  // a fresh device, which starts on Bluetooth
+  Settings staged = running;
+  handleCommand("pixels 5 30", "esp8266", running, staged, out, sizeof(out));
+  TEST_ASSERT_TRUE(staged.link == Link::Wifi);
+  TEST_ASSERT_NULL(problem("esp8266", staged));
+  handleCommand("link bluetooth", "esp8266", running, staged, out, sizeof(out));
+  TEST_ASSERT_TRUE(staged.link == Link::Wifi);
+  TEST_ASSERT_NOT_NULL(strstr(out, "no Bluetooth"));
+  handleCommand("board d1-mini-rgb7", "esp8266", running, staged, out, sizeof(out));
+  TEST_ASSERT_TRUE(staged == seven->settings);
+  TEST_ASSERT_EQUAL_STRING("Wemos D1 mini, LOLIN RGB LED shield of 7", boardName(staged, "esp8266"));
+  handleCommand("pixels 16 7", "esp8266", running, staged, out, sizeof(out));
+  TEST_ASSERT_TRUE(staged == seven->settings);  // GPIO 16 is refused, so nothing changed
+
+  // Saved settings that say Bluetooth do not run on it, and the same on an ESP32 is fine.
+  Settings old = seven->settings;
+  old.link = Link::Bluetooth;
+  TEST_ASSERT_NOT_NULL(problem("esp8266", old));
+  TEST_ASSERT_NULL(problem("esp8266", Settings{}));  // not set up yet, so no Bluetooth to refuse
+  handleCommand("link bluetooth", "esp32c3", running, staged, out, sizeof(out));
+  TEST_ASSERT_TRUE(staged.link == Link::Bluetooth);
 }
 
 static void test_pins_for_flash_usb_and_the_console_are_refused() {
@@ -591,6 +630,7 @@ int main() {
   RUN_TEST(test_a_fresh_device_is_not_set_up_and_every_chip_has_presets);
   RUN_TEST(test_every_preset_runs_on_its_chip_and_names_are_unique);
   RUN_TEST(test_pins_for_flash_usb_and_the_console_are_refused);
+  RUN_TEST(test_the_esp8266_is_wifi_only_with_its_own_pins);
   RUN_TEST(test_layout_of_a_strip_a_grid_and_a_serpentine_grid);
   RUN_TEST(test_stale_markers_are_grid_corners_and_strip_ends);
   RUN_TEST(test_the_alive_pixel_is_in_the_middle);

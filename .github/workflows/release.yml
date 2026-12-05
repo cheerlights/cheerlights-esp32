@@ -24,7 +24,7 @@ jobs:
       - name: Native tests
         run: pio test -e native
       - name: Build every chip
-        run: pio run -e esp32 -e esp32s3 -e esp32c3 -e esp32c5 -e esp32c6 -e esp32h2
+        run: pio run -e esp32 -e esp32s3 -e esp32c3 -e esp32c5 -e esp32c6 -e esp32h2 -e esp8266
       - name: Check each image's partition table
         run: python tools/check_images.py
       - name: Check every part of the images has its license notice

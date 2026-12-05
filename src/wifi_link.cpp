@@ -1,8 +1,10 @@
 // The Wi-Fi link: the light joins the strongest saved network in range, follows the CheerLights color over MQTT,
 // announces itself over mDNS, and takes its light from a small HTTP API (docs/wifi.md).
 #include <Arduino.h>
-#include <soc/soc_caps.h>
 #include <string.h>
+#if !defined(ESP8266)
+#include <soc/soc_caps.h>
+#endif
 
 #include "app.h"
 #include "console.h"
@@ -10,18 +12,32 @@
 #include "scan.h"
 #include "web_page.h"
 
-#if SOC_WIFI_SUPPORTED
+// The ESP8266 has Wi-Fi and its own libraries for it, with nearly the same calls as the ESP32's.
+#if defined(ESP8266)
+#define CL_WIFI 1
+#include <ArduinoJson.h>
+#include <ESP8266WebServer.h>
+#include <ESP8266WiFi.h>
+#include <ESP8266mDNS.h>
+#include <PubSubClient.h>
+
+#include "prefs_esp8266.h"
+using WebServer = ESP8266WebServer;
+#elif SOC_WIFI_SUPPORTED
+#define CL_WIFI 1
 #include <ArduinoJson.h>
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <PubSubClient.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#else
+#define CL_WIFI 0
 #endif
 
 namespace cheerlights {
 
-#if SOC_WIFI_SUPPORTED
+#if CL_WIFI
 
 namespace {
 
@@ -60,23 +76,25 @@ String scanNames[SCAN_KEEP];
 
 // The store and the saved networks, opened once. A light set to Bluetooth opens them only for the console, so
 // Wi-Fi can be saved before the light switches to it.
+// One buffer for reading and writing the saved networks, kept out of the stack: it is close to 800 bytes.
+uint8_t networksStored[NETWORKS_STORED_SIZE];
+
 void loadStore() {
   static bool loaded = false;
   if (loaded) return;
   loaded = true;
   prefs.begin("cheerlights");
-  static uint8_t stored[NETWORKS_STORED_SIZE];
+  uint8_t* stored = networksStored;
   Networks n;
-  if (prefs.getBytes("networks", stored, sizeof(stored)) == sizeof(stored) &&
-      decodeNetworks(stored, sizeof(stored), n)) {
+  if (prefs.getBytes("networks", stored, NETWORKS_STORED_SIZE) == NETWORKS_STORED_SIZE &&
+      decodeNetworks(stored, NETWORKS_STORED_SIZE, n)) {
     networks = n;
   }
 }
 
 void saveNetworks() {
-  static uint8_t stored[NETWORKS_STORED_SIZE];
-  encodeNetworks(networks, stored);
-  prefs.putBytes("networks", stored, sizeof(stored));
+  encodeNetworks(networks, networksStored);
+  prefs.putBytes("networks", networksStored, NETWORKS_STORED_SIZE);
 }
 
 // Shows what the state and the last CheerLights color call for, if that changed.
@@ -358,7 +376,11 @@ void startWifi() {
 
   WiFi.persistent(false);  // the networks live in this firmware's own store, with its own rules
   WiFi.mode(WIFI_STA);
+#if defined(ESP8266)
+  WiFi.hostname(hostName);
+#else
   WiFi.setHostname(hostName);
+#endif
   WiFi.setAutoReconnect(true);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(onColor);
@@ -374,14 +396,24 @@ void serviceWifi() {
   const uint32_t now = millis();
   serviceJoin();
   const bool onWifi = join == Join::Connected && WiFi.status() == WL_CONNECTED;
-  if (serving) server.handleClient();
+  if (serving) {
+    server.handleClient();
+#if defined(ESP8266)
+    MDNS.update();  // the ESP8266's mDNS answers queries from the loop, not from a task of its own
+#endif
+  }
   if (onWifi && !mqtt.connected()) {
     static uint32_t lastTry = 0, wait = 0;
     if (!cheerlights.have) setStatus(Status::Connecting);
     if (now - lastTry >= wait) {
       lastTry = now;
       char id[40];
-      snprintf(id, sizeof(id), "%s-%08lx", hostName, static_cast<unsigned long>(esp_random()));
+#if defined(ESP8266)
+      const uint32_t r = ESP.random();
+#else
+      const uint32_t r = esp_random();
+#endif
+      snprintf(id, sizeof(id), "%s-%08lx", hostName, static_cast<unsigned long>(r));
       if (mqtt.connect(id)) {
         mqtt.subscribe(MQTT_TOPIC);
         logf("cheerlights connected\n");
@@ -455,7 +487,11 @@ void consoleScan(char* out, size_t size) {
     const int count = found < SCAN_KEEP ? found : SCAN_KEEP;
     for (int i = 0; i < count; i++) {
       scanNames[i] = WiFi.SSID(i);
+#if defined(ESP8266)
+      seen[i] = {scanNames[i].c_str(), WiFi.RSSI(i), WiFi.encryptionType(i) == ENC_TYPE_NONE};
+#else
       seen[i] = {scanNames[i].c_str(), WiFi.RSSI(i), WiFi.encryptionType(i) == WIFI_AUTH_OPEN};
+#endif
     }
     formatScan(seen, count, networks, out, size);
     logf("wifi scan found=%d\n", found);
