@@ -2,12 +2,12 @@
 
 A freshly flashed board lights nothing and drives no pin until it is set up.
 The firmware cannot tell what is wired to the board, and sending LED data to the wrong pin could reach whatever else is connected there.
-You tell it over USB, either on the [install page](https://cheerlights.github.io/cheerlights-esp32/) or by typing commands in a serial monitor.
+You tell it over USB, either on the [install page](https://cheerlights.github.io/cheerlights-firmware/) or by typing commands in a serial monitor.
 Settings are kept in flash, survive a restart, and survive flashing a newer release.
 
 ## With the install page
 
-The [install page](https://cheerlights.github.io/cheerlights-esp32/) works in Chrome or Edge on a computer.
+The [install page](https://cheerlights.github.io/cheerlights-firmware/) works in Chrome or Edge on a computer.
 After it installs the firmware, click Connect, and it lists the presets for your board's chip.
 For anything else, it lights each free pin in turn until you say your LEDs are lit, then shows two test colors to work out their color order.
 

@@ -1,8 +1,8 @@
-# CheerLights firmware for ESP32
+# CheerLights firmware
 
 Firmware that makes an ESP32 board with LEDs, or a LilyGO T-Display with its screen, show the CheerLights color, over Wi-Fi or Bluetooth.
 
-[![Release](https://img.shields.io/github/v/release/cheerlights/cheerlights-esp32)](https://github.com/cheerlights/cheerlights-esp32/releases) [![Chips](https://img.shields.io/badge/chips-ESP32%20%7C%20S3%20%7C%20C3%20%7C%20C5%20%7C%20C6%20%7C%20H2-blue)](docs/flash.md) [![CI](https://github.com/cheerlights/cheerlights-esp32/actions/workflows/ci.yml/badge.svg)](https://github.com/cheerlights/cheerlights-esp32/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/cheerlights/cheerlights-firmware)](https://github.com/cheerlights/cheerlights-firmware/releases) [![Chips](https://img.shields.io/badge/chips-ESP32%20%7C%20S3%20%7C%20C3%20%7C%20C5%20%7C%20C6%20%7C%20H2-blue)](docs/flash.md) [![CI](https://github.com/cheerlights/cheerlights-firmware/actions/workflows/ci.yml/badge.svg)](https://github.com/cheerlights/cheerlights-firmware/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 [CheerLights](https://cheerlights.com) is a global network of lights that all show the same color, set by anyone on the [CheerLights Discord](https://cheerlights.com/discord) or on [Bluesky](https://bsky.app/profile/cheerlights.bsky.social).
 This firmware makes one of those lights from an ESP32, ESP32-S3, C3, C5, C6, or H2 board.
@@ -15,7 +15,7 @@ From the app, either kind can also show any color you pick, at your brightness, 
 
 ## Quick start
 
-1. Open the [install page](https://cheerlights.github.io/cheerlights-esp32/) in Chrome or Edge on a computer, plug the board in by USB, and click Install firmware.
+1. Open the [install page](https://cheerlights.github.io/cheerlights-firmware/) in Chrome or Edge on a computer, plug the board in by USB, and click Install firmware.
 2. Click Connect, then pick your board from the list or let the page find your LEDs.
    The page lights each free pin until you say the LEDs are lit.
 3. Choose Wi-Fi or Bluetooth.
@@ -24,11 +24,11 @@ From the app, either kind can also show any color you pick, at your brightness, 
    A Wi-Fi light shows up under Wi-Fi.
    A Bluetooth light shows up as `CL-` and four hex digits when you look for one.
 
-Without a browser, write the file for your chip from the [latest release](https://github.com/cheerlights/cheerlights-esp32/releases/latest) with esptool, then set the board up in a serial monitor at 115200 baud:
+Without a browser, write the file for your chip from the [latest release](https://github.com/cheerlights/cheerlights-firmware/releases/latest) with esptool, then set the board up in a serial monitor at 115200 baud:
 
 ```bash
 pip install esptool
-python -m esptool --port COM4 write-flash 0x0 cheerlights-esp32-esp32s3.bin
+python -m esptool --port COM4 write-flash 0x0 cheerlights-firmware-esp32s3.bin
 ```
 
 ```text
@@ -115,6 +115,6 @@ pio run -e esp32s3
 
 The firmware's code is MIT, see [LICENSE](LICENSE).
 The firmware images also contain open-source libraries under their own licenses, among them Arduino-ESP32 (LGPL 2.1), Adafruit NeoPixel (LGPL 3), and ESP-IDF (Apache 2.0), and two fonts under the SIL Open Font License: [CheerLights Pixel](https://github.com/cheerlights/cheerlights-pixel-font), the font for scrolling text, and Source Sans 3.
-[Third-party notices](NOTICES.md) lists each one with its license text, and each release attaches them as `cheerlights-esp32-licenses.zip`.
+[Third-party notices](NOTICES.md) lists each one with its license text, and each release attaches them as `cheerlights-firmware-licenses.zip`.
 CheerLights is a project by Hans Scharler.
 Learn more and join in at [cheerlights.com](https://cheerlights.com).

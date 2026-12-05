@@ -22,7 +22,7 @@ flowchart LR
 | Wi-Fi light | Gets the color itself over MQTT and needs no phone. Serves a small HTTP API and a page on the local network. |
 | Bluetooth light | Has no network connection. Shows the color a phone writes to it. |
 | CheerLights app | Shows the color, finds lights, passes the color to Bluetooth lights, and changes what any light shows. |
-| [Install page](https://cheerlights.github.io/cheerlights-esp32/) | Flashes the firmware and sets the board up over USB: its wiring, Wi-Fi or Bluetooth, and its Wi-Fi networks. |
+| [Install page](https://cheerlights.github.io/cheerlights-firmware/) | Flashes the firmware and sets the board up over USB: its wiring, Wi-Fi or Bluetooth, and its Wi-Fi networks. |
 
 A light is a Wi-Fi light or a Bluetooth light, chosen at setup.
 Both kinds follow three rules:

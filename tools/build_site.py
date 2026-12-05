@@ -44,7 +44,7 @@ def main():
     version = firmware_version()
     builds = []
     for chip, family in CHIPS.items():
-        name = f"cheerlights-esp32-{chip}.bin"
+        name = f"cheerlights-firmware-{chip}.bin"
         src = os.path.join(a.images, name)
         if not os.path.exists(src):
             sys.exit(f"missing image: {src}")

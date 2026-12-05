@@ -7,7 +7,7 @@
       "version": "this repository",
       "license": "MIT",
       "copyright": "Copyright (c) the CheerLights contributors",
-      "source": "https://github.com/cheerlights/cheerlights-esp32",
+      "source": "https://github.com/cheerlights/cheerlights-firmware",
       "files": [
         "../LICENSE"
       ],

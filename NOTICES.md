@@ -3,8 +3,8 @@
 <!-- Written by tools/notices.py from licenses/components.json. Edit that file, then run: python tools/notices.py write -->
 
 The firmware's own code is under the MIT license ([LICENSE](LICENSE)).
-The firmware images built from it, the files on the [releases](https://github.com/cheerlights/cheerlights-esp32/releases) page and the ones the install page flashes, also contain the open-source software below, each under its own license.
-Each license text is in [licenses/](licenses/), and each release attaches them as `cheerlights-esp32-licenses.zip`.
+The firmware images built from it, the files on the [releases](https://github.com/cheerlights/cheerlights-firmware/releases) page and the ones the install page flashes, also contain the open-source software below, each under its own license.
+Each license text is in [licenses/](licenses/), and each release attaches them as `cheerlights-firmware-licenses.zip`.
 
 ## Changing the LGPL libraries
 

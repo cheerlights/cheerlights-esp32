@@ -5,7 +5,7 @@ The firmware builds with [PlatformIO](https://platformio.org/) on the Arduino-ES
 ```bash
 pip install platformio
 pio test -e native              # the profile, effects, layouts, settings, console, Wi-Fi, and screen, on this computer
-pio run -e esp32s3              # writes release/cheerlights-esp32-esp32s3.bin
+pio run -e esp32s3              # writes release/cheerlights-firmware-esp32s3.bin
 ```
 
 | Environment | Chip | Platform |
@@ -89,6 +89,6 @@ When you add a library or change a pin, add or update its entry and its license 
 
 1. Set `FW_MAJOR`, `FW_MINOR`, and `FW_PATCH` in `src/app.h`, and `FW_TEXT` in `src/main.cpp` to match.
 2. Push a tag with that version, such as `v0.5.0`.
-3. The Release workflow checks the tag against the version, runs the native tests, builds every chip, checks the license notices, and drafts a GitHub release with the images, `cheerlights-esp32-licenses.zip`, and `SHA256SUMS.txt`.
+3. The Release workflow checks the tag against the version, runs the native tests, builds every chip, checks the license notices, and drafts a GitHub release with the images, `cheerlights-firmware-licenses.zip`, and `SHA256SUMS.txt`.
 4. Read the draft and publish it.
    Publishing deploys the install page with the new images.
